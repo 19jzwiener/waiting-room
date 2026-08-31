@@ -41,7 +41,50 @@ MUTATIONS = [
         "a tier is emptied, so escalation silently stops",
         'easy:["cat","dog","sun","bee","tree","hat","car","bed"]',
         'easy:["cat"]',
-        "needs at least 3",
+        "needs at least 5",
+    ),
+    (
+        # The exact damage that bit three separate people while this bank was
+        # being extended, every time silently: the suite still said "all
+        # passing", just about a different set of games than the file holds.
+        "a bank comment holds one unpaired apostrophe",
+        "    // Every item has to be doable by a body that cannot stand up",
+        "    // Every item has to be doable by a player's body, sitting down",
+        "PARSE IS CORRUPT",
+    ),
+    (
+        # A comment above the opening brace sits at depth 0, so its commas are
+        # read as game separators and the bank shatters into phantom games.
+        "a bank comment sits outside the object braces",
+        '  {\n    id:"act-it-out"',
+        '  // Seated charades, hands and face, no standing up\n  {\n    id:"act-it-out"',
+        "corrupted the parse",
+    ),
+    (
+        # The floor was 3 for a long time while the documented minimum was 5,
+        # which is how a three-item tier shipped. Prove the raise is real: a
+        # four-item tier has to fail now, and it would have passed before.
+        "a tier drops to four items, which used to be allowed",
+        'easy:[ "1 and 5", "1 and 10", "1 and 12", "5 and 15", "1 and 8", "2 and 9" ]',
+        'easy:[ "1 and 5", "1 and 10", "1 and 12", "5 and 15" ]',
+        "needs at least 5",
+    ),
+    (
+        # The tiers are an age proxy, and a child does not get older during a
+        # wait. Without the clock, minute thirty serves the hardest content in
+        # the bank at the moment the child has least left.
+        "escalation stops watching the clock",
+        "  return lateInTheWait() ? Math.min(climbed, 1) : climbed;",
+        "  return climbed;",
+        "no longer consults the clock",
+    ),
+    (
+        # The second time closure-held state caused this exact bug. One tap on
+        # "All games" used to silently reset whose turn it was.
+        "a renderer goes back to holding whose-turn in a closure",
+        "  const st = state.play[game.id] || (state.play[game.id] = { keeper:\"adult\" });",
+        "  const st = { keeper:\"adult\" };",
+        "holds its turn state in a closure again",
     ),
     (
         "a game points at a renderer that does not exist",

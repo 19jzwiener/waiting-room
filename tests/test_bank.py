@@ -146,6 +146,32 @@ def load_games(src):
 # ---------------------------------------------------------------- the tests
 
 
+def test_parser_saw_every_game(games, src):
+    """The parser above walks quote state and bracket depth and has NO concept
+    of a comment. So a // comment holding one unpaired apostrophe opens a
+    string that never closes, and every game after it is swallowed or split
+    into phantoms. It happened twice while the bank was being extended, both
+    times silently -- the suite still said "all passing", just about a
+    different set of games than the file contains.
+
+    This is the guard that makes that loud. It counts `id:` the crude way and
+    demands the parse agree. A mismatch means a comment broke the parse, not
+    that a game is wrong.
+    """
+    start = src.index("const GAMES = [")
+    array = slice_balanced(src, src.index("[", start), "[", "]")
+    declared = len(re.findall(r'^\s*id:"', array, re.M))
+    check(len(games) == declared,
+          "the parser found %d games but the source declares %d id: fields; "
+          "a comment with an unpaired apostrophe or a stray bracket has "
+          "corrupted the parse" % (len(games), declared))
+
+    for g in games:
+        check(g.get("id") is not None,
+              "a parsed block has no id at all, which means the bank was split "
+              "in the wrong place: %r" % g["_src"][:60])
+
+
 def test_structure(games):
     check(len(games) > 0, "no games parsed out of index.html at all")
 
@@ -172,8 +198,8 @@ def test_tiers(games):
         for tier in ("easy", "medium", "hard"):
             items = g["items"].get(tier)
             check(items is not None, "game %s has no %s tier" % (gid, tier))
-            check(items and len(items) >= 3,
-                  "game %s tier %s has %d items; needs at least 3 or it repeats immediately"
+            check(items and len(items) >= 5,
+                  "game %s tier %s has %d items; needs at least 5 or it repeats immediately"
                   % (gid, tier, len(items or [])))
 
 
@@ -237,6 +263,54 @@ def test_offline_forever(src):
         check(False, "index.html loads an external resource; it must work on airplane mode")
 
 
+def test_turn_state_survives_navigation(src):
+    """Whose turn it is has to live in `state`, not in a renderer closure.
+
+    "All games" is the leftmost button on every play screen. When a renderer
+    kept its turn counter in a closure, one tap silently restarted the turn
+    order -- which is Sausages losing its four-to-two ratio, Buzz losing its
+    parity flip, and Higher or Lower losing the alternating keeper that is the
+    whole of the 13d repair. The app looked fine; it just quietly stopped
+    doing the thing it was repaired to do.
+
+    This is the second time closure-held state has caused exactly this class
+    of bug (13e: "All games" used to delete the story), which is why it is
+    worth a guard rather than a comment.
+    """
+    check("play:{}" in src.replace(" ", ""),
+          "state.play is gone; per-game turn state has nowhere to live")
+
+    for name in ("playCard", "playHigherLower", "playPattern", "playSecretToChild"):
+        m = re.search(r"^function %s\(game\)\{(.*?)^\}" % name, src, re.S | re.M)
+        check(m is not None, "renderer %s not found where the guard expects it" % name)
+        if m:
+            check("state.play" in m.group(1),
+                  "renderer %s holds its turn state in a closure again, so a trip "
+                  "through \"All games\" will silently reset whose turn it is" % name)
+
+
+def test_escalation_watches_the_clock(src):
+    """The tiers are an age proxy (index.html says so in its own comment), and a
+    per-game round counter is not one -- a child does not get older during a
+    wait, they get tired. Auto-climbing to the hard tier late in a long wait
+    serves the hardest content in the bank at the moment the child has least
+    left. So the climb is capped once the wait is past halfway.
+
+    Guarded because nothing else would notice it going: the bank would still
+    parse, every game would still be well formed, and the app would simply get
+    harder at the wrong end of a forty-minute wait.
+    """
+    check("function lateInTheWait" in src,
+          "the clock-aware tier cap is gone; autoTier is climbing on a round "
+          "counter alone again")
+    m = re.search(r"function autoTier\(round\)\{(.*?)\n\}", src, re.S)
+    check(m is not None, "autoTier is not where the guard expects it")
+    if m:
+        check("lateInTheWait" in m.group(1),
+              "autoTier no longer consults the clock, so it will serve the hard "
+              "tier at minute thirty of a forty-minute wait")
+
+
 def test_no_cross_session_score(src):
     """Within-session refereeing is fine. Anything that persists is not."""
     check("score:{ adult:0, kid:0 }" in src or "score: { adult: 0, kid: 0 }" in src,
@@ -285,7 +359,31 @@ def main():
         return 1
 
     src = APP.read_text(encoding="utf-8")
-    games = load_games(src)
+    try:
+        games = load_games(src)
+    except ValueError as exc:
+        # The bank could not be read at all. This is nearly always one thing:
+        # the parser walks bracket depth and quote state and has no concept of
+        # a comment, so a // line inside the bank holding an unpaired
+        # apostrophe opens a string that never closes.
+        print("")
+        print("PARSE IS CORRUPT -- nothing below this can be trusted:")
+        print("  x the GAMES array could not be read: %s" % exc)
+        print("  x almost always a comment inside the bank with an unpaired")
+        print("    apostrophe, or a stray bracket. Bank comments must sit INSIDE")
+        print("    the object braces and contain no apostrophes: write \"do not\".")
+        return 1
+
+    test_parser_saw_every_game(games, src)
+    if failures:
+        # Every check below reads the parsed bank. If the parse is wrong, they
+        # are all answering questions about a file that does not exist, and a
+        # crash three tests later hides the one message that explains why.
+        print("")
+        print("PARSE IS CORRUPT -- nothing below this can be trusted:")
+        for f in failures:
+            print("  x %s" % f)
+        return 1
 
     test_structure(games)
     test_tiers(games)
@@ -293,6 +391,8 @@ def main():
     test_language_rule(games)
     test_explain_is_short(games)
     test_offline_forever(src)
+    test_turn_state_survives_navigation(src)
+    test_escalation_watches_the_clock(src)
     test_no_cross_session_score(src)
     test_coverage(games, src)
 

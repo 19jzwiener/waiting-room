@@ -102,7 +102,7 @@ waiting-room/
 
 ```
 python -m http.server 8000     # then open http://<your-ip>:8000 on a phone
-python tests/test_bank.py      # 344 checks on the design rules
+python tests/test_bank.py      # 452 checks on the design rules
 python tests/test_mutations.py # proves those checks actually fail when broken
 ```
 
@@ -110,7 +110,9 @@ The tests are **guards, not unit tests.** Each one encodes a rule from this file
 
 ### Where the thinking lives
 
-`docs/game-selection.md` is the design record: which games get in, the filters they must pass, what the phone is and is not allowed to do, and every decision reversed since. **Read §2, §3 and §13 before changing a game.**
+`docs/game-selection.md` is the design record: which games get in, the filters they must pass, what the phone is and is not allowed to do, and every decision reversed since. **Read §2, §3, §13 and §14 before changing a game.**
+
+⭐ **§14a is the one that decides things now, and it supersedes §13a's table:** a game where **the parent cannot lose** has nothing at stake, so the only thing that can change between rounds is the word on the card. "Too basic for a six-year-old" is not a content problem, and no number of items will fix it. §14b is the corollary: **repair beats adding.** A new game has to bring a *mechanism* the bank lacks, not content it lacks.
 
 ---
 

@@ -250,12 +250,31 @@ const GAMES = [
     items:{
       easy:["B","C","S","T","M","P","D"],
       medium:["G","H","L","R","W","F","N"],
-      hard:["E","K","V","A","O","I","U"]
+      hard:[
+        "B, and it has to be something you can hear",
+        "S, and it has to be something you can sit on",
+        "C, and it has to be a colour",
+        "H, and it has to be part of a person",
+        "P, and it has to be something you can hold",
+        "W, and it has to be something you can see through",
+        "M, and it has to be something that moves",
+        "T, and it has to be something with a lid"
+      ]
     },
     play: playCard
   },
 
   {
+    // WEAK -- kept deliberately, flagged so it does not get quietly forgotten.
+    // The audit lane nominated this one for the cut. The phone holds nothing
+    // here: turns has a single entry so it can never alternate, there is no
+    // tally and no secret, and the grown-up is right every round. It is also
+    // the third room-scanning game in the bank, on ground the room-spotting
+    // game already owns.
+    // WHAT WOULD FIX IT: both count in secret and say the number at the same
+    // time. That is a sealed prediction, which section 3 already sanctions and
+    // nothing in the bank uses, and it makes the grown-up able to be wrong
+    // out loud.
     id:"count-it", title:"Count It", icon:"\u{1F522}", tag:"learning",
     blurb:"Count things in the room together.",
     keywords:"count counting numbers maths math learning room how many",
@@ -263,7 +282,8 @@ const GAMES = [
     turns:["Both count on your own, then say it together"], nextLabel:"Next thing to count",
     explain:"The phone tells us something to count in this room. We both count, then see if we got the same answer.",
     items:{
-      easy:["chairs you can see","windows in this room","doors you can see","shoes in this room"],
+      easy:["chairs you can see","windows in this room","doors you can see",
+        "shoes in this room","people you can see"],
       medium:[
         "legs in this room — people and chairs","things that are blue","things made of glass",
         "bags you can see","things with writing on them"
@@ -271,9 +291,76 @@ const GAMES = [
       // "corners in this room" and "older than you" are ambiguous or
       // unknowable — both start an argument the phone cannot referee.
       hard:[
-        "things with wheels","things that plug in",
-        "letters in the longest word you can see","buttons you can see",
-        "things made of wood","different colours on one person's clothes"
+        "things with wheels","things that plug in","buttons you can see",
+        "things made of wood","pockets you can see",
+        "things you could pick up with one hand"
+      ]
+    },
+    play: playCard
+  },
+
+  {
+    // Buzz is a 6+ game and the easy tier is honest about it. The real game
+    // asks for three things at once -- count fast, look inside a number at its
+    // digits, and swallow the answer you already had ready -- and the middle
+    // one needs place value, which is not there at five.
+    //
+    // So the easy tier keeps the inhibition and throws away the thinking: one
+    // banned number to remember, nothing to work out. A banned WORD instead
+    // was the other option and it was rejected -- the bank already has that
+    // game (dont-say-yes) and it is better at it.
+    //
+    // Line three of every card is the extra load the grown-up carries. It is
+    // on the card and not in a footnote because without it this is a quiz: an
+    // adult does not miss any-number-with-a-3-in-it, and section 13d already
+    // killed one game for letting the phone watch a child lose at something
+    // the parent cannot lose at. Items are always THREE lines -- a two-item
+    // array renders as A -- or -- B, which is a different card entirely.
+    id:"buzz", title:"Buzz", icon:"\u{1F41D}", tag:"learning",
+    blurb:"Count together. Say BUZZ instead of some numbers.",
+    keywords:"buzz counting numbers count fizz maths math swap rule taking turns",
+    noise:NOISE.normal, needsMinutes:3, cardLabel:"The rule",
+    // Strict alternation fixes the parity for a whole round, so whoever starts
+    // at 1 owns the odd numbers. At the easy tier that means one player gets
+    // the banned number every time and the other never does. The phone flips
+    // who opens; the parent will not remember to.
+    turns:["You go first","Their turn to go first"],
+    nextLabel:"New rule",
+    explain:"We count together, one number each. Some numbers are not allowed, so you say BUZZ instead. The phone holds the rule, and I get a harder rule than you because I am the grown-up.",
+    items:{
+      // No digits to inspect, no skip-counting, nothing to work out. One
+      // number to hold and one urge to swallow. The grown-up holds three.
+      easy:[
+        ["Count to 10","Say BUZZ instead of 4","Grown-up buzzes on 4, 7 and 9"],
+        ["Count to 10","Say BUZZ instead of 6","Grown-up buzzes on 6, 2 and 9"],
+        ["Count to 12","Say BUZZ instead of 5","Grown-up buzzes on 5, 8 and 11"],
+        ["Count to 10","Say BUZZ instead of 3","Grown-up buzzes on 3, 6 and 8"],
+        ["Count to 15","Say BUZZ instead of 7","Grown-up buzzes on 7, 4 and 12"],
+        ["Count to 12","Say BUZZ instead of 9","Grown-up buzzes on 9, 2 and 6"]
+      ],
+      // Here the digit rule arrives -- this is the real game, and the tier
+      // where the grown-up starts genuinely slipping.
+      medium:[
+        ["Count to 20","BUZZ if it has a 3 in it","Grown-up buzzes on 5s too"],
+        ["Count to 20","BUZZ if it has a 5 in it","Grown-up buzzes on 2s too"],
+        ["Count to 20","BUZZ if it has a 7 in it","Grown-up buzzes on 3s too"],
+        ["Count to 25","BUZZ if it has a 1 in it","Grown-up buzzes on 5s too"],
+        ["Count to 20","BUZZ if it has a 9 in it","Grown-up buzzes on 4s too"],
+        ["Count to 20","BUZZ if it has a 2 in it","Grown-up buzzes on 3s too"]
+      ],
+      // Harder is sillier, not heavier. The disadvantage the grown-up has stops
+      // being arithmetic and starts being dignity, which is funnier and much
+      // harder to quietly fake your way out of.
+      hard:[
+        ["Count to 30","BUZZ if it has a 3 in it","Grown-up buzzes on 5s too"],
+        ["Count to 30","BUZZ if it has a 7 in it","Grown-up says FIZZ on every 5"],
+        ["Count to 40","BUZZ if it has a 4 in it","Grown-up claps on 10, 20, 30 and 40"],
+        ["Count to 30","MOO if it has a 3 in it","Grown-up moos on 5s too"],
+        ["Count to 30","BUZZ if it has a 6 in it","Grown-up squeaks every number"],
+        ["Count backwards from 20","BUZZ if it has a 1 in it","Grown-up buzzes on 5s too"],
+        ["Count to 30","BUZZ if it has a 2 in it","Grown-up pats their head on every BUZZ"],
+        ["Count to 40","BUZZ if it has a 5 in it","Grown-up buzzes on 3s too"],
+        ["Count to 30","BEEP if it has a 3 in it","Grown-up beeps and whispers every number"]
       ]
     },
     play: playCard
@@ -311,6 +398,61 @@ const GAMES = [
   },
 
   {
+    id:"secret-rule", title:"The Secret Rule", icon:"\u{1F9FA}", tag:"learning",
+    blurb:"I say yes to some things. Work out why.",
+    keywords:"picnic rule secret guess sorting groups thinking deduction learning",
+    // 3, not 6. state.minutes is only ever 5/15/30/40, so this field is a
+    // three-way bucket, and 6 hid the game at 5 minutes -- which is exactly
+    // where autoTier puts you on easy, and an easy rule cracks in a minute.
+    noise:NOISE.quiet, needsMinutes:3,
+    explain:"One of us keeps a secret rule on the phone. The other names things to bring on a picnic. I say yes or no to each. Stuck? Ask me to show you.",
+    // The keeper is given the job on the same screen as the secret, because
+    // "do not just tell them the rule" is exactly the kind of rule a tired
+    // parent drops by round two (see 13a).
+    secretHint:"Say yes to the ones that fit. Don't say the rule.",
+    // The child keeps the rule first, so the grown-up is the one who can be
+    // wrong first. Two sentences, because the second is the half a tired
+    // parent drops: the phone has to say where the phone goes.
+    turns:["They keep the rule. Hand the phone over.","Your turn to keep it. Keep the phone."],
+    nextLabel:"Got it \u2014 swap over",
+    // The rule IS the secret, so the emoji has to carry it. A four-year-old
+    // cannot read "things that are red" in the eight seconds they hold the
+    // phone \u2014 they can read a red circle. Every easy rule cracks in about
+    // three guesses and is legible from the emoji alone.
+    items:{
+      easy:[
+        ["\u{1F534}","things that are red"],["\u{1F535}","things that are blue"],
+        ["\u{1F43E}","animals"],["\u{1F34E}","things you can eat"],
+        ["\u{1F697}","things with wheels"],["\u{1F41F}","things that live in water"],
+        ["\u{1F31F}","things in the sky"],["\u{1F9F8}","things that are soft"]
+      ],
+      medium:[
+        ["\u{2744}\u{FE0F}","things that are cold"],["\u{1F331}","things that grow"],
+        ["\u{1F42D}","things smaller than a cat"],["\u{1FA91}","things you can sit on"],
+        ["\u{1F50A}","things that make a noise"],["\u{1F9B5}","things with legs"],
+        ["\u{1F985}","things that can fly"],["\u{1F4A6}","things that are wet"]
+      ],
+      // Harder means a longer hunt, not a cleverer idea. Ten guesses, not
+      // three \u2014 and every rule still settles with a yes or a no that both
+      // players agree on. "Things older than you" was written and cut for
+      // the same reason Count It cut it: nobody can check it.
+      hard:[
+        ["\u{1F573}\u{FE0F}","things with a hole in them"],
+        ["\u{1F373}","things you find in a kitchen"],
+        ["\u{1F41B}","things with more than four legs"],
+        ["\u{1F9E6}","things that come in twos"],
+        ["\u{1F50C}","things that plug in"],
+        ["\u{1F3B2}","things with a number on them"],
+        ["\u{1F6AA}","things that open and shut"],
+        ["\u{1F355}","things you eat with your hands"],
+        ["\u{2602}\u{FE0F}","things you wear when it rains"],
+        ["\u{1F9CA}","things that would melt"]
+      ]
+    },
+    play: playSecretToChild
+  },
+
+  {
     id:"higher-lower", title:"Higher or Lower", icon:"\u{1F3AF}", tag:"learning",
     blurb:"Guess the number. Higher or lower?",
     keywords:"numbers number guess higher lower maths math counting learning range",
@@ -319,9 +461,9 @@ const GAMES = [
     // The item is the range. The number inside it is picked fresh each round,
     // so this game needs no bank at all beyond a handful of ranges.
     items:{
-      easy:[ "1 and 5", "1 and 10", "1 and 12", "5 and 15" ],
-      medium:[ "1 and 20", "1 and 30", "10 and 40", "1 and 50" ],
-      hard:[ "1 and 60", "20 and 80", "1 and 100", "50 and 150" ]
+      easy:[ "1 and 5", "1 and 10", "1 and 12", "5 and 15", "1 and 8", "2 and 9" ],
+      medium:[ "1 and 20", "1 and 30", "10 and 40", "1 and 50", "5 and 25", "1 and 25" ],
+      hard:[ "1 and 60", "20 and 80", "1 and 100", "50 and 150", "1 and 200", "30 and 90" ]
     },
     play: playHigherLower
   },
@@ -331,7 +473,8 @@ const GAMES = [
     blurb:"Which one doesn't belong? Say why.",
     keywords:"odd one out thinking sorting groups learning reason why",
     noise:NOISE.quiet, needsMinutes:3, cardLabel:"Which one doesn't belong?",
-    turns:["Grown-up picks first, and says why","Their turn, and it has to be a different one"],
+    turns:["They pick first, and say why","Your turn, and it has to be a different one"],
+    turnOnAgain:true,
     explain:"I read you three things. You pick the one that doesn't belong — and then you tell me why. There's more than one right answer.",
     items:{
       easy:[
@@ -356,8 +499,15 @@ const GAMES = [
     blurb:"Say a word that rhymes.",
     keywords:"rhyme rhyming words sounds phonics reading learning",
     noise:NOISE.quiet, needsMinutes:2, cardLabel:"Say a word that rhymes with",
-    turns:["You go first","Their turn"], tally:"rhymes", nextLabel:"New word",
-    explain:"I say a word. You say one that rhymes with it. Then you pick a word for me. Made-up words count if they sound right.",
+    // Asymmetric on purpose. A made-up word is fine from the child and not
+    // from the grown-up, so the grown-up is the one who can actually run
+    // dry -- which is the whole difference between a game and a spelling
+    // test. A thrown game does not work here; a six-year-old spots it.
+    turns:["They go first. A made-up word is fine.",
+      "Your turn \u2014 and yours has to be a real word."],
+    tally:"in a row",
+    nextLabel:"Somebody got stuck — new word", turnOnAgain:true,
+    explain:"The phone gives us a word. You say one that rhymes, and a made-up one is fine. Then I have to find one too, and mine has to be a real word.",
     items:{
       easy:["cat","dog","sun","bee","tree","hat","car","bed"],
       medium:["ring","hand","blue","night","cake","door","fish","star"],
@@ -367,6 +517,15 @@ const GAMES = [
   },
 
   {
+    // WEAK -- kept deliberately, flagged so it does not get quietly forgotten.
+    // Two review lanes said cut this one. An adult never runs out of words
+    // starting with R, so the only way a round can end is the child failing --
+    // which is verbatim the reason 13d cut Closest Wins. And the real barrier
+    // is not spelling, it is hearing the last sound in a word you only heard,
+    // a five-to-six skill, so it bites the youngest players hardest.
+    // WHAT WOULD FIX IT: the handicap Same Sound now uses -- made-up words
+    // allowed from the child, real words only from the grown-up. That gives
+    // the round a way to end other than the child running dry.
     id:"word-chain", title:"Word Chain", icon:"\u{1F517}", tag:"learning",
     blurb:"Last letter starts the next word.",
     keywords:"words spelling letters chain vocabulary learning alphabet",
@@ -396,10 +555,12 @@ const GAMES = [
       read:"Show the list", listLabel:"The list so far"
     },
     items:{
-      easy:["an apple","a red hat","a big fish","a yellow boot"],
-      medium:["a jar of honey","a very small drum","a wobbly ladder","a talking parrot"],
+      easy:["an apple","a red hat","a big fish","a yellow boot","a green sock","a fat cat"],
+      medium:["a jar of honey","a very small drum","a wobbly ladder","a talking parrot",
+        "a box of frogs","a shiny gold spoon"],
       // A memory game wants picturable things — the picture is the memory aid.
-      hard:["a purple spotty umbrella","a very loud orange kettle","a bag of angry bees","a very polite goat"]
+      hard:["a purple spotty umbrella","a very loud orange kettle","a bag of angry bees",
+        "a very polite goat","a cross little robot","a sleepy blue whale"]
     },
     play: playNotepad
   },
@@ -410,7 +571,10 @@ const GAMES = [
     blurb:"Pick one. Then say why.",
     keywords:"would rather choose pick either or easy lazy talking",
     noise:NOISE.quiet, needsMinutes:2, cardLabel:"Would you rather",
-    turns:["Grown-up answers first, and says why","Their turn to answer"],
+    // The child answers first. Going second meant hearing the adult reason
+    // it through and then agreeing with it, which is not answering.
+    turns:["They answer first, and say why","Your turn to answer, same two"],
+    turnOnAgain:true,
     explain:"I read you two things. You pick one — and then you have to say why.",
     items:{
       easy:[
@@ -452,7 +616,8 @@ const GAMES = [
     blurb:"They finish it. Silliest wins.",
     keywords:"finish sentence silly make up imagination talking funny",
     noise:NOISE.quiet, needsMinutes:2, cardLabel:"Finish this",
-    turns:["Grown-up finishes it first","Now their turn, same sentence"],
+    turns:["They finish it first","Your turn now, same sentence"],
+    turnOnAgain:true,
     explain:"I start a sentence, you finish it. The sillier the better. Then you start one for me.",
     items:{
       easy:[
@@ -482,7 +647,7 @@ const GAMES = [
     explain:"One sentence each. I'll start. No peeking at what the other one puts — we read the whole thing at the end.",
     notepad:{
       counter:"sentences so far",
-      kid:"Their turn. They say a sentence out loud — you type it in.",
+      kid:"Their turn. They whisper a sentence to you, and you type it in.",
       adult:"Your turn. Type one sentence. Don't read it out.",
       read:"Read the whole thing", listLabel:"The story so far"
     },
@@ -538,7 +703,123 @@ const GAMES = [
     play: playCard
   },
 
+  {
+    id:"sausages", title:"Sausages", icon:"\u{1F32D}", tag:"fun",
+    blurb:"Every answer is sausages. Don't laugh.",
+    keywords:"sausages laugh laughing funny silly questions face straight jokes",
+    // Voices and a snort. Not loud -- nobody shouts -- but a game whose
+    // whole object is to make somebody laugh out loud cannot honestly be
+    // dealt to a parent who has just said they must be silent.
+    noise:NOISE.normal, needsMinutes:2, cardLabel:"Ask this",
+    // Six turn lines, not two. The swap here is not one-for-one: the
+    // grown-up answers four questions for every two the child answers,
+    // because the grown-up is the one who is meant to crack. Nobody can
+    // hold a four-to-two ratio in their head while being asked what their
+    // teeth are made of, so the phone holds it (13a).
+    turns:[
+      "They ask. You answer.",
+      "They ask again. Still sausages.",
+      "Again. Do not laugh.",
+      "One more. Keep your face still.",
+      "Your turn to ask. They answer.",
+      "Ask them again, then swap back."
+    ],
+    nextLabel:"Next question",
+    // No tally, and it was the closest call in this game. A counter would
+    // count either the questions the grown-up survived or the times they
+    // cracked, and both are a score in a game whose losing moment is a
+    // laugh out loud that everybody in the room hears. There is nothing
+    // to referee. A number would only turn "make Mum laugh" into "get Mum
+    // to five", which is points, and points are banned (dossier 3a).
+    explain:"You get to ask me anything you like. I have to answer sausages every single time. If I laugh, you win. Then we swap over and you try not to laugh.",
+    // A question is strong when everybody already knows the real answer,
+    // or when the answer is part of your own body. Then sausages is a lie
+    // AND it is rude, which is the whole joke. A question where sausages
+    // could be true is dead: "what did you have for tea" is not a joke,
+    // it is a Tuesday. Every card works in both directions, because the
+    // phone hands the same one to whoever is asking.
+    items:{
+      easy:[
+        "What is your name?",
+        "What are your teeth made of?",
+        "What is on your feet?",
+        "What is in your hair?",
+        "What is in the bath?",
+        "What is in your pocket?",
+        "What do you sleep in?"
+      ],
+      medium:[
+        "What is my name?",
+        "What do you brush your teeth with?",
+        "What is behind your ears?",
+        "What is under your hat?",
+        "What is in your shoes?",
+        "What did you dream about last night?",
+        "What will the doctor look at?"
+      ],
+      // Harder is ruder and more exact, never cleverer. Not one of these
+      // needs a bigger word than the easy tier does.
+      hard:[
+        "What is that smell?",
+        "What is your bottom made of?",
+        "What did you sneeze into?",
+        "What is growing in your ears?",
+        "What is in your bed right now?",
+        "What do you wear on a very cold day?",
+        "What are you giving me for my birthday?",
+        "What did you find in your shoe?",
+        "What is the baby holding?",
+        "What is that on your face?"
+      ]
+    },
+    play: playCard
+  },
+
   /* ---------- MOVING ---------- */
+  {
+    id:"act-it-out", title:"Act It Out", icon:"\u{1F3AD}", tag:"fun",
+    blurb:"No words. Just your hands and your face.",
+    keywords:"charades acting act mime pretend guess silly quiet secret body",
+    // QUIET, on purpose, and it was the hard call. A five-year-old handed a
+    // dog WILL bark. But "no sounds" is not a manner here, it is the game \u2014
+    // charades exists because you cannot speak \u2014 and this is the only game
+    // in the bank that is fun precisely because it is silent. Silly Statues
+    // was already hidden from the clinic once by a mis-set flag (13e).
+    noise:NOISE.quiet, needsMinutes:4,
+    explain:"One of us looks at the phone and acts it out. No words, no sounds, sitting down. The other one guesses. Then we swap and the phone goes the other way.",
+    secretHint:"No talking, no sounds. Stay sitting.",
+    // Grown-up acts first, once, to show what no-words-no-sounds looks
+    // like. A four-year-old handed a dog with no demonstration says "dog".
+    turns:["Your turn to act. Keep the phone.","Their turn to act. Hand the phone over."],
+    nextLabel:"They got it \u2014 swap over",
+    // Every item has to be doable by a body that cannot stand up: hands,
+    // arms and a face, in a chair. A flamingo and a horse are funnier and
+    // both are cut, because they are legs.
+    items:{
+      easy:[
+        ["\u{1F436}","a dog"],["\u{1F431}","a cat"],["\u{1F418}","an elephant"],
+        ["\u{1F412}","a monkey"],["\u{1F41F}","a fish"],["\u{1F426}","a bird"],
+        ["\u{1F634}","someone asleep"],["\u{1F366}","eating ice cream"]
+      ],
+      medium:[
+        ["\u{1F996}","a T-rex"],["\u{1F577}\u{FE0F}","a spider"],["\u{1F40D}","a snake"],
+        ["\u{1F980}","a crab"],["\u{1F414}","a chicken"],["\u{1F35D}","eating spaghetti"],
+        ["\u{1F3B8}","playing a guitar"],["\u{1F927}","a big sneeze"]
+      ],
+      // Harder is a sillier version of the same animal, never a cleverer
+      // idea. "An elephant with a cold" is one more joke on top of a thing
+      // a four-year-old could already do. "Being lonely" is not actable.
+      hard:[
+        ["\u{1F422}","a turtle in a hurry"],["\u{1F418}","an elephant with a cold"],
+        ["\u{1F34B}","eating a whole lemon"],["\u{1F41D}","a bee in a jar"],
+        ["\u{1F419}","an octopus"],["\u{1F63E}","a cat in a bad mood"],
+        ["\u{1F9DB}","a vampire with hiccups"],["\u{1F438}","a frog catching a fly"],
+        ["\u{1F35C}","eating very hot soup"],["\u{1F916}","a robot with an itch"]
+      ]
+    },
+    play: playSecretToChild
+  },
+
   {
     id:"silly-statues", title:"Silly Statues", icon:"\u{1F5FF}", tag:"fun",
     blurb:"Freeze like the thing on the card.",
@@ -547,6 +828,9 @@ const GAMES = [
     // quietest thing in the library. It was hidden from the clinic by a
     // mis-set flag.
     noise:NOISE.quiet, needsMinutes:3, cardLabel:"Freeze like",
+    // Calling them in is the half of freeze a child actually wants, and a
+    // tired parent will keep it every round unless the phone hands it over.
+    turns:["You count them in: three, two, one, FREEZE","Their turn to count you in"],
     nextLabel:"New statue",
     explain:"The phone tells us a thing. We both freeze like it, and whoever moves first loses. No talking, no laughing.",
     items:{
@@ -575,7 +859,8 @@ const GAMES = [
     explain:"The phone shows me a pattern. I do it, you copy it. Then you make one up and I copy you. A hand is a clap, a leg is a knee pat.",
     secretHint:"Clap this", nextLabel:"Done — swap turns",
     items:{
-      easy:[ "\u{1F44F} \u{1F44F}", "\u{1F44F} \u{1F44F} \u{1F44F}", "\u{1F44F} · \u{1F44F}" ],
+      easy:[ "\u{1F44F} \u{1F44F}", "\u{1F44F} \u{1F44F} \u{1F44F}", "\u{1F44F} · \u{1F44F}",
+        "\u{1F44F} \u{1F44F} \u{1F44F} \u{1F44F}", "\u{1F9B5} \u{1F9B5}", "\u{1F44F} \u{1F9B5}" ],
       medium:[
         "\u{1F44F} · \u{1F44F} \u{1F44F}", "\u{1F44F} \u{1F44F} · \u{1F44F}",
         "\u{1F44F} \u{1F44F} · \u{1F44F} \u{1F44F}", "\u{1F44F} \u{1F9B5} \u{1F44F}",
@@ -599,7 +884,7 @@ const state = {
   // Per-game working state. It lives here rather than in a closure so that
   // leaving a game via "All games" and coming back does not throw away the
   // story you wrote or the thing you hid. The phone's job is to HOLD state.
-  notes:{}, held:{}, opened:{}, tier:{},
+  notes:{}, held:{}, opened:{}, tier:{}, play:{},
   // Session-only scoreboard. Never written to storage, never survives a reload.
   score:{ adult:0, kid:0 }
 };
@@ -643,7 +928,26 @@ const lengthLabel = g => g.needsMinutes + " min+";
    content by round three with no way back.
 ------------------------------------------------------------------- */
 const TIERS = ["easy","medium","hard"];
-function autoTier(round){ return round < 2 ? 0 : round < 5 ? 1 : 2; }
+
+/* Past the halfway mark of the wait, the climb stops at medium.
+
+   The block above says these tiers are an AGE proxy. A round counter cannot
+   be one: a child does not get older during a wait, they get tired. And the
+   counter was pointing the wrong way -- six rounds deep at minute thirty it
+   served the hardest content in the bank at the moment the child had least
+   left, which is the minute the whole product exists for.
+
+   The parent still overrides it in both directions and their choice still
+   sticks, exactly as before. This only moves where the app guesses. */
+function lateInTheWait(){
+  if(!state.endsAt || !state.minutes) return false;
+  return (state.endsAt - Date.now()) < (state.minutes * 60000) / 2;
+}
+
+function autoTier(round){
+  const climbed = round < 2 ? 0 : round < 5 ? 1 : 2;
+  return lateInTheWait() ? Math.min(climbed, 1) : climbed;
+}
 
 function tierOf(game){
   const set = state.tier[game.id];
@@ -662,10 +966,25 @@ function peekItem(game){
 
 function dealItem(game){
   const round = state.rounds[game.id] = (state.rounds[game.id] || 0);
-  const tier = TIERS[tierOf(game)];
-  const list = game.items[tier];
-
   if(!state.used[game.id]) state.used[game.id] = {};
+
+  // When a tier is used up, spill DOWN one and carry on, instead of shuffling
+  // the same list again. About a third of the bank used to be unreachable:
+  // the climb ends on hard and never returns, so a parent who never touches
+  // the control sees two easy, three medium, and then the hard list forever
+  // -- while the easy and medium items they skipped past sit unread.
+  //
+  // Down only, and one step at a time. Hard straight back to easy is the 13b
+  // bug wearing a different hat.
+  let ti = tierOf(game);
+  while(ti > 0 &&
+        (state.used[game.id][TIERS[ti]] || []).length >= game.items[TIERS[ti]].length){
+    ti--;
+    state.tier[game.id] = ti;
+  }
+
+  const tier = TIERS[ti];
+  const list = game.items[tier];
   let used = state.used[game.id][tier] || [];
   if(used.length >= list.length) used = [];
 
@@ -813,7 +1132,14 @@ function screenLibrary(){
   };
   wireTiles();
 
-  document.getElementById("surprise").onclick = () => screenExplain(randomOf(fits));
+  document.getElementById("surprise").onclick = () => {
+    // Prefer something nobody has opened yet. This used to be a flat random
+    // pick over everything eligible, so the one button for a parent who does
+    // not want to choose could hand back the game they just finished --
+    // and hand it back on the hard tier, several rounds in.
+    const fresh = fits.filter(g => !state.opened[g.id]);
+    screenExplain(randomOf(fresh.length ? fresh : fits));
+  };
   document.getElementById("editLength").onclick = () => screenHowLong(true);
   document.getElementById("editNoise").onclick  = () => screenNoise(true);
 }
@@ -823,7 +1149,6 @@ function screenLibrary(){
    ============================================================ */
 
 function screenExplain(game){
-  state.opened[game.id] = true;
   const noiseWord = NOISE_NAMES[state.noise];
   app.innerHTML = `
     <div class="grow">
@@ -843,7 +1168,13 @@ function screenExplain(game){
         </div>
       </div>
     </footer>`;
-  document.getElementById("ready").onclick = () => game.play(game);
+  // Marked as played HERE, not when this screen opens. It used to be set on
+  // view, so "Something else" burned the unplayed flag of every game it
+  // flashed past -- and that flag is the only memory the library has.
+  document.getElementById("ready").onclick = () => {
+    state.opened[game.id] = true;
+    game.play(game);
+  };
   document.getElementById("back").onclick = screenLibrary;
   document.getElementById("other").onclick = () => {
     const pool = eligible().filter(g => g.id !== game.id);
@@ -851,9 +1182,15 @@ function screenExplain(game){
   };
 }
 
-function footerControls(){
+function footerControls(game){
+  // Deep into one game the exit stops being an exit and becomes the advice.
+  // Staying put gives about an 85% chance of seeing a repeated item inside a
+  // long wait; changing game every few rounds drops that to about 2%, and
+  // hands over a fresh tier as well. This is the one place the app can say
+  // so, and saying it is literally the job: be the dealer, not the deck.
+  const deep = game && (state.rounds[game.id] || 0) >= 8;
   return `<footer><div class="row">
-      <button class="ghost" id="all">All games</button>
+      <button class="ghost" id="all">${deep ? "Try a different game" : "All games"}</button>
       <button class="ghost" id="done">We're done</button>
     </div></footer>`;
 }
@@ -898,7 +1235,14 @@ function wireStrip(game, redeal){
    `Again`  — redraws the SAME item. Every button in this app used to move
               forward; a six-year-old wants the same joke four more times. */
 function playCard(game){
-  let deal = dealItem(game), turn = 0, count = 0;
+  // Whose turn it is lives in `state`, not in this closure. "All games" is
+  // the leftmost button on every play screen, and coming back used to
+  // silently restart the turn order -- which means Sausages losing its
+  // four-to-two ratio, Buzz losing its parity flip, and every swap rule in
+  // this file quietly resetting. The phone is supposed to HOLD state. 13e
+  // learned this once already, with the story the notepad used to delete.
+  const st = state.play[game.id] || (state.play[game.id] = { turn:0, count:0 });
+  let deal = dealItem(game);
 
   const draw = () => {
     const it = deal.item;
@@ -914,13 +1258,13 @@ function playCard(game){
       <div class="grow">
         ${eyebrow(game)}
         ${roundStrip(game, "Round " + deal.round)}
-        ${game.turns ? `<p class="turn">${esc(game.turns[turn % game.turns.length])}</p>` : ""}
+        ${game.turns ? `<p class="turn">${esc(game.turns[st.turn % game.turns.length])}</p>` : ""}
         <div class="card">
           <p class="say-label">${esc(game.cardLabel || game.title)}</p>
           ${body}
         </div>
         ${game.tally ? `<div class="tally">
-            <div class="count"><span class="n">${count}</span><span class="who">${esc(game.tally)}</span></div>
+            <div class="count"><span class="n">${st.count}</span><span class="who">${esc(game.tally)}</span></div>
             <button class="add" id="add">One more</button>
           </div>` : ""}
         <div class="stack">
@@ -928,14 +1272,36 @@ function playCard(game){
           <button class="ghost" id="again">Again</button>
         </div>
       </div>
-      ${footerControls()}`;
+      ${footerControls(game)}`;
 
-    const advance = () => { deal = dealItem(game); turn++; count = 0; draw(); };
+    // A turnOnAgain game runs a sequence across one card, so a NEW card has
+    // to restart that sequence -- otherwise Next alone deals a fresh card
+    // still labelled "same sentence". Everything else alternates per card,
+    // where advancing is the whole point.
+    const advance = () => {
+      deal = dealItem(game);
+      st.turn = game.turnOnAgain ? 0 : st.turn + 1;
+      st.count = 0; draw();
+    };
     document.getElementById("next").onclick = advance;
-    document.getElementById("again").onclick = draw;
+    // "Again" is the same card, handed to the other player. That is what
+    // turns like "Now their turn, same sentence" and "it has to be a
+    // different one" have always meant -- and until this line existed they
+    // could only ever appear on a NEW card, which is the one card they do
+    // not describe. The phone was holding the swap rule backwards.
+    //
+    // Opt-in, not global: Do Not Say Yes carries its swap on nextLabel
+    // instead ("They slipped -- swap over"), so advancing its turn here
+    // would announce a swap that did not happen.
+    document.getElementById("again").onclick =
+      () => { if(game.turnOnAgain) st.turn++; draw(); };
     const add = document.getElementById("add");
-    if(add) add.onclick = () => { count++; draw(); };
-    wireStrip(game, () => { deal = dealItem(game); count = 0; draw(); });
+    if(add) add.onclick = () => { st.count++; draw(); };
+    wireStrip(game, () => {
+      deal = dealItem(game);
+      if(game.turnOnAgain) st.turn = 0;
+      st.count = 0; draw();
+    });
     wireFooter();
   };
   draw();
@@ -960,7 +1326,11 @@ function playCard(game){
    never carried to tomorrow. That line is what keeps it the right side of
    dossier 3a (no points, no streaks, no leaderboards). */
 function playHigherLower(game){
-  let deal = dealItem(game), shown = false, guesses = 0, keeper = "adult", number = 0;
+  // The keeper alternating is the entire 13d repair -- without it the parent
+  // referees every round instead of playing half of them. It survives "All
+  // games" now; it did not before.
+  const st = state.play[game.id] || (state.play[game.id] = { keeper:"adult" });
+  let deal = dealItem(game), shown = false, guesses = 0, number = 0;
 
   const rangeOf = d => Array.isArray(d.item) ? d.item[1] : d.item;
   const pick = () => {
@@ -971,7 +1341,7 @@ function playHigherLower(game){
   pick();
 
   const draw = () => {
-    const keeperIsAdult = keeper === "adult";
+    const keeperIsAdult = st.keeper === "adult";
     app.innerHTML = `
       <div class="grow">
         ${eyebrow(game)}
@@ -1000,13 +1370,13 @@ function playHigherLower(game){
         </div>
         <div class="stack"><button class="go" id="next">They got it &mdash; swap over</button></div>
       </div>
-      ${footerControls()}`;
+      ${footerControls(game)}`;
 
     holdToReveal("reveal", v => { shown = v; draw(); });
     document.getElementById("add").onclick = () => { guesses++; draw(); };
     app.querySelectorAll(".scorer").forEach(b => b.onclick = () => { state.score[b.dataset.w]++; draw(); });
     document.getElementById("next").onclick = () => {
-      keeper = keeperIsAdult ? "kid" : "adult";
+      st.keeper = keeperIsAdult ? "kid" : "adult";
       deal = dealItem(game); pick(); shown = false; guesses = 0; draw();
     };
     wireStrip(game, () => { deal = dealItem(game); pick(); shown = false; guesses = 0; draw(); });
@@ -1050,7 +1420,7 @@ function playHideIt(game){
           <button class="ghost" id="stuck">Can't think of one</button>
         </div>
       </div>
-      ${footerControls()}`;
+      ${footerControls(game)}`;
 
     const input = document.getElementById("thing");
     const hide = () => {
@@ -1082,7 +1452,7 @@ function playHideIt(game){
         </button>
         <div class="stack"><button class="ghost" id="next">${esc(game.nextLabel)}</button></div>
       </div>
-      ${footerControls()}`;
+      ${footerControls(game)}`;
     holdToReveal("reveal", v => { shown = v; drawHidden(); });
     document.getElementById("next").onclick = () => {
       st.found++;
@@ -1097,7 +1467,19 @@ function playHideIt(game){
 }
 
 /* SECRET, to the child */
+/* The optional `turns` line is the same field playCard reads, honoured by a
+   second renderer rather than a new system. It exists because 13a is exact:
+   a rule the phone does not hold is a rule that does not exist -- and the
+   swap in these games lived only in the spoken explain line. The hardcoded
+   "Hand the phone over" enforces *not whoever is holding it*, which is not
+   the same as *whose turn it is*, and a child who will not hand the phone
+   back breaks it.
+
+   Optional on purpose: You Know I Don't has no swap. The child holds the
+   secret every round -- that is the title -- so its hardcoded hint is
+   already right and must not gain a turn line. */
 function playSecretToChild(game){
+  const st = state.play[game.id] || (state.play[game.id] = { turn:0 });
   let deal = dealItem(game), shown = false;
   const draw = () => {
     const [emoji, word] = deal.item;
@@ -1105,16 +1487,21 @@ function playSecretToChild(game){
       <div class="grow">
         ${eyebrow(game)}
         ${roundStrip(game, "Round " + deal.round)}
+        ${game.turns ? `<p class="turn">${esc(game.turns[st.turn % game.turns.length])}</p>` : ""}
         <button class="secret" id="reveal">
           ${shown
             ? `<span class="emoji">${emoji}</span><span class="value">${esc(word)}</span><span class="hint">${esc(game.secretHint)}</span>`
-            : `<span class="hint">Hand the phone over</span><span class="value">Hold to see it</span>`}
+            : `<span class="hint">${game.turns ? "Do not let the other one see" : "Hand the phone over"}</span><span class="value">Hold to see it</span>`}
         </button>
         <div class="stack"><button class="ghost" id="next">${esc(game.nextLabel)}</button></div>
       </div>
-      ${footerControls()}`;
+      ${footerControls(game)}`;
     holdToReveal("reveal", v => { shown = v; draw(); });
-    document.getElementById("next").onclick = () => { deal = dealItem(game); shown = false; draw(); };
+    // turn++ belongs here and nowhere else. Not on the reveal, because
+    // holdToReveal fires on press AND release and would swap twice a round.
+    // Not on wireStrip, which redeals without swapping, same as playCard.
+    document.getElementById("next").onclick =
+      () => { deal = dealItem(game); st.turn++; shown = false; draw(); };
     wireStrip(game, () => { deal = dealItem(game); shown = false; draw(); });
     wireFooter();
   };
@@ -1145,7 +1532,7 @@ function playNotepad(game){
           <button class="ghost" id="read">${esc(cfg.read)}</button>
         </div>
       </div>
-      ${footerControls()}`;
+      ${footerControls(game)}`;
     const input = document.getElementById("line");
     const add = () => {
       const v = input.value.trim();
@@ -1168,7 +1555,7 @@ function playNotepad(game){
         <div class="card story">${lines.map(s => `<p>${esc(s)}</p>`).join("")}</div>
         <div class="stack"><button class="go" id="back">Keep going</button></div>
       </div>
-      ${footerControls()}`;
+      ${footerControls(game)}`;
     document.getElementById("back").onclick = drawTurn;
     wireFooter();
   };
@@ -1178,14 +1565,15 @@ function playNotepad(game){
 
 /* SECRET then REFEREE */
 function playPattern(game){
-  let deal = dealItem(game), shown = false, leader = "grown-up";
+  const st = state.play[game.id] || (state.play[game.id] = { leader:"grown-up" });
+  let deal = dealItem(game), shown = false;
   const draw = () => {
     app.innerHTML = `
       <div class="grow">
         ${eyebrow(game)}
         ${roundStrip(game, "Round " + deal.round)}
-        <p class="turn">${leader === "grown-up" ? "Your turn to lead" : "Their turn to make one up &mdash; you copy it"}</p>
-        ${leader === "grown-up" ? `
+        <p class="turn">${st.leader === "grown-up" ? "Your turn to lead" : "Their turn to make one up &mdash; you copy it"}</p>
+        ${st.leader === "grown-up" ? `
           <button class="secret" id="reveal">
             ${shown
               ? `<span class="hint">${esc(game.secretHint)}</span><span class="pattern">${deal.item}</span>`
@@ -1194,11 +1582,17 @@ function playPattern(game){
           <div class="card"><p class="say">Let them make up a pattern. Clap it back.</p></div>`}
         <div class="stack"><button class="ghost" id="next">${esc(game.nextLabel)}</button></div>
       </div>
-      ${footerControls()}`;
-    if(leader === "grown-up") holdToReveal("reveal", v => { shown = v; draw(); });
+      ${footerControls(game)}`;
+    if(st.leader === "grown-up") holdToReveal("reveal", v => { shown = v; draw(); });
     document.getElementById("next").onclick = () => {
-      leader = leader === "grown-up" ? "kid" : "grown-up";
-      deal = dealItem(game); shown = false; draw();
+      st.leader = st.leader === "grown-up" ? "kid" : "grown-up";
+      // Only the grown-up half of a round shows a pattern; the child half
+      // is a card of static text. Dealing on both burned a card nobody
+      // ever saw, and dealItem also advances state.rounds -- so this game
+      // hit the hard tier in half the plays every other game needs, which
+      // is exactly the complaint 13b was written about.
+      if(st.leader === "grown-up") deal = dealItem(game);
+      shown = false; draw();
     };
     wireStrip(game, () => { deal = dealItem(game); shown = false; draw(); });
     wireFooter();
@@ -1236,7 +1630,7 @@ function screenDone(){
     // A fresh session used to begin on the hard tier, because none of this
     // was ever cleared.
     state.rounds = {}; state.used = {}; state.tier = {};
-    state.notes = {}; state.held = {}; state.opened = {};
+    state.notes = {}; state.held = {}; state.opened = {}; state.play = {};
     state.score = { adult:0, kid:0 };
     state.query = "";
     screenHowLong();

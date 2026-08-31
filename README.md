@@ -33,7 +33,7 @@ The app then hands back a game the **two of you play together**, with the phone 
 
 **The phone is not the entertainment.** It holds a secret, keeps time, settles arguments, and remembers whose turn it is. No round has the child staring at the screen as the activity. That constraint is the whole design, and it's what `docs/game-selection.md` spends 25KB defending.
 
-There are **15 games and 273 prompts** in the bank right now, across five screen roles. Difficulty has three tiers, and the parent can nudge it *younger* or *older* mid-game — never "easier" or "harder", because a kid who can read the screen shouldn't be told they failed.
+There are **19 games and 387 prompts** in the bank right now, across five screen roles. Difficulty has three tiers, and the parent can nudge it *younger* or *older* mid-game — never "easier" or "harder", because a kid who can read the screen shouldn't be told they failed.
 
 ---
 
@@ -62,7 +62,7 @@ Those laws are why there's no build step and why the game bank is a plain array 
 ## The tests are design guards, not unit tests
 
 ```
-python tests/test_bank.py       # 344 checks on the design rules
+python tests/test_bank.py       # 452 checks on the design rules
 python tests/test_mutations.py  # proves those checks actually fail when broken
 ```
 

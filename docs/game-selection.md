@@ -354,6 +354,386 @@ It also needs no bank — the item is now just a *range*, and the number is pick
 
 ---
 
+## 14 · ⭐ The six-lane loop — 2026-08-31
+
+Joseph asked the question that started it: *are some of these games too basic for a
+child today, and should they be cut or topped up?* Six Opus agents ran in three
+rounds — two researching, two writing games, one auditing all fifteen against the
+playground originals, one sense-checking — proposing only, with every claim
+verified centrally before anything landed.
+
+### 14a · ⭐ The finding — and an honest note on how convergent it was not
+
+> **A game where the parent cannot lose has nothing at stake, so the only thing
+> that can change between rounds is the word on the card — which means "too basic
+> for a six-year-old" is not a content problem at all, and no number of items will
+> ever fix it.**
+
+Three different frameworks, three different agents, same five games at the bottom:
+
+| Lane | Framework | Result |
+|---|---|---|
+| Game audit | our version vs. the playground original | **the parent cannot lose in 9 of 15** |
+| Games research | why a 7-year-old wants round two | **9 of 15 are "novelty" games** — depth = list length |
+| Mechanism research | gap / close / losable parent / ratchet | the five suspect games scored **lowest, independently** |
+
+🛑 **It does NOT clear §13's two-lane bar, and the first draft of this section
+claimed it did.** A later sense-check went back to the source reports and found
+the seeding:
+
+- **Research-A** got only the problem statement. That lane is clean.
+- **Research-B** was handed the suspect list — its own words are *"the five games
+  **the lead suspected** are exactly the five that score lowest."*
+- **The audit lane** was seeded too: *"the lead guessed Word Chain and Same Sound.
+  Half right."*
+
+So this is **one independent lane and two confirmations of a shared prior** — and
+a shared prior is the exact thing §13's bar exists to guard against. Worse, the
+section invoked that bar while describing the prior.
+
+Two more things the first draft tidied away:
+
+- **The two "9 of 15" counts are not the same nine.** The audit lane enumerates
+  its nine; research-A claims nine and names only five. They were reported as one
+  number.
+- **One lane contradiction was presented as settled.** This section says I Went to
+  the Shop is weaker than §13a's table suggests. Research-B scores it *the
+  strongest game in the bank*, and best in bank on the losable-parent axis — the
+  exact axis. **That is unresolved, and the lead adjudicated it inside the
+  paragraph claiming convergence.**
+
+**The finding is still the best available explanation of why the bank feels thin,
+and every repair made on it stands on its own merits. But it is a hypothesis with
+one clean lane behind it, not a converged result, and nothing should be built on
+it that a single afternoon with a real child could not check first.**
+
+**It supersedes §13a's table.** "Does the phone hold a string" was a *proxy*. The
+real predictor is **is there a way for the parent to be wrong** — which is why
+Don't Say Yes is strong despite being on §13a's weak side (its `nextLabel` reads
+*"They slipped — swap over"*: a losable parent, in one string), and why The Story
+and I Went to the Shop are weaker than that table suggests (the phone holds the
+*artifact*, not the *contest*).
+
+🔤 **The generator rule this produces:** *harder* does not mean harder words. It
+means **the rule gets harder while the content stays the same** — and the parent
+must carry the harder half.
+
+### 14b · ⭐ And the answer to "should we add more games" was NO
+
+The loop had five paste-ready games queued when the sense-check lane stopped it:
+
+> Nine of seventeen tiles had the defect. Adding two good ones makes it nine of
+> nineteen — and `screenLibrary` sorts unplayed games **up**, so the new tiles get
+> dealt first while the broken nine sit unrepaired.
+
+Repairing nine games is ~15 string edits. Adding four is ~150 new items and four
+more things that can be wrong. **And nobody has played any of it with a child.**
+
+**The test to apply from here:** *does this game bring a mechanism the bank lacks,
+or only content it lacks?*
+
+🛑 **And then four games shipped anyway, which this record has to say out loud.**
+The sense-check lane specifically said Sausages should wait for a real child. Each
+of the four was justified one at a time against the mechanism test above — and
+each of those arguments still looks right — but "no new games" was the round's own
+conclusion, reversed four times without logging it. A later lane spotted the tell:
+the heading below said *"Three games"* over a four-row table. **This is exactly how
+a build re-grows into something too complex to finish, and it happened here, in the
+same session that wrote the rule against it.**
+
+### 14c · What shipped
+
+**Four games, each argued for a mechanism the bank did not have — see the note
+above on why four is three too many for one session:**
+
+| Game | The mechanism it brings |
+|---|---|
+| **Act It Out** | Seated charades. The emoji carries the word, so a **pre-reader can be the one who knows** — and clumsy charades is funnier than good charades, so the developmental limit *improves* it |
+| **The Secret Rule** | The picnic game. Rule induction, and the deepest use of the secret role in the bank |
+| **Buzz** | The one game where a six-year-old beats their parent **fair and square at something the parent visibly tried to win**. The handicap is printed on every card — *"Grown-up buzzes on 5s too"* — because §13d killed a game for letting the phone watch a child lose. ⚠️ **It shipped the easy tier its own evidence lane said must not ship**: that lane wanted a word-substitution tier, not a smaller number range. The counter-argument lives in the code comment and was never brought into this record. And "a six-year-old beats their parent" is true of the hard tier and false of the easy one — which is what `autoTier` deals for the first two rounds at every wait length |
+| **Sausages** | Every answer is *sausages*; the loser is whoever laughs. **The only losing condition in the bank the parent cannot fake, throw, or referee in their own favour** — a fake laugh reads as fake to a seven-year-old instantly. The phone holds a 4:2 turn ratio rigged toward the child, which no printed version of this game has ever done, and it is the one game a driver can play |
+
+**The bug two lanes found:** `playCard` advanced `turn` when the card *changed*
+and not when "Again" was pressed — so *"Now their turn, same sentence"* and
+*"it has to be a different one"* could only ever appear on a **new** card, the one
+card they do not describe. The phone held the swap rule backwards. Fixed as
+`turnOnAgain`, opt-in: a global fix breaks Don't Say Yes, whose swap lives on
+`nextLabel` and would announce a swap that never happened.
+
+**Nine repairs, all data:** the child now answers first in Would You Rather and
+Finish the Sentence (going second meant hearing the adult reason it out and then
+agreeing, which is not answering) · Same Sound got a loss condition · Silly
+Statues hands the child the caller role, which is the half of freeze a child
+actually wants · Count It lost two items its own code comment had already banned
+the class of · First Letter Hunt's hard tier stopped being five vowels
+(*"find something starting with U"* in a clinic is undeliverable, not sillier) ·
+The Story's child now whispers instead of speaking aloud, because the hiding was
+asymmetric · every tier floor raised to five.
+
+### 14d · Two guards added, both for silent failures
+
+**The parse-integrity guard.** `test_bank.py` walks bracket depth and quote state
+with **no concept of a comment** — so a `//` comment holding one unpaired
+apostrophe (`the keeper's job`) opens a string that never closes, and a comment
+*above* a `{` puts its commas at depth 0 and shatters the bank into phantom games.
+It bit two agents and the lead, every time silently: **the suite still said "all
+passing", just about a different set of games than the file contains.** It now
+counts `id:` the crude way, demands the parse agree, and bails immediately —
+every check below it is answering questions about a file that does not exist.
+
+🔤 **House rule this makes permanent:** bank comments live **inside** the object
+braces and contain **no apostrophes**. Write "do not", not "don't".
+
+**The tier floor was never guarded at the documented number** — `>= 3`, not 5,
+which is how `copy-that` shipped a three-item easy tier. Now 5, with the content
+to match.
+
+### 14e · What was deliberately NOT done
+
+- **Word Chain → `playNotepad`.** The audit's headline claim, and it is **wrong**:
+  `drawTurn` renders `lines.length` and an input but **never renders `lines`**, so
+  the last word is not visible and the whole point is lost. It also imports typing
+  into a zero-typing game.
+- **Fortunately, Unfortunately.** Dropped on two independent verdicts: it is The
+  Story with the secret removed, which is the wrong subtraction. It also cannot
+  ship under that name — "unfortunately" is 13 letters and trips §9.
+- **Say It Like** — held, on its own author's verdict: ~70% a reskin of Act It Out
+  (same renderer, same reveal, same swap), an honest ceiling of about eight voices,
+  and at the easy tier the parent guesses right instantly *every round* — which is
+  the exact failure 14a exists to fix. Its one real argument is that it is the only
+  performance game that survives a car, where neither player can watch the other.
+  A scenario, not a mechanism, so it did not clear 14b's test.
+- **Close Your Eyes** — held, and its own author made the case against it: the gap
+  is the shut eyes, the close is the room, the referee is the room. **The phone
+  contributes to none of the three.** It adds exactly one thing, whose turn it is
+  to shut their eyes. Two points keep it queued rather than killed: the content is
+  *the room*, which §12 calls the cheapest and most staleness-proof kind of game in
+  the product, and it is the only candidate where the parent loses under
+  **symmetric** rules — no handicap, they just genuinely did not look.
+- **Spot the Change** — held, and the strongest thing still on the shelf. The phone
+  assigns the body part under hold-to-reveal, so it holds a secret neither player
+  would otherwise have, and the ratchet is the *size* of the change (a whole arm at
+  easy, one eyebrow at hard), so it gets harder with no new content at all.
+  **`playHideIt` does not fit it**, verified at index.html:1304-1307: on the child's
+  turn the child whispers and the parent types, and for this game knowing what
+  changed *is* the answer. That flow is correct in It's In This Room, where the
+  parent must still locate the object — §12 built it that way on purpose.
+- **Get to Twenty-One** — the standing argument for a seventh renderer, to be
+  decided alone the way §13f says persistence should be.
+
+### 14f · Still open
+
+- **Word Chain: cut or keep.** Two lanes say cut, for different reasons. §13g's
+  reason (spelling) is wrong — the real one is *final-phoneme isolation*, a 5–6
+  skill, so it bites five-year-olds too. The stronger argument: **an adult never
+  runs out of words starting with R, so the round's only possible ending is the
+  child failing** — verbatim why §13d cut Closest Wins. **Joseph's call.**
+- **Count It** is the audit lane's cut candidate instead: smallest pool, third
+  room-scanning game of nineteen, on ground It's In This Room already owns.
+- **An optional `turns` line in `playSecretToChild`** — one renderer change,
+  fixes three games. Best renderal value found; not taken this round.
+- **Buzz at 320px** — a three-line rule card is ~180px and pushes the button
+  further below the fold. Check it in `preview.html` before it goes anywhere.
+- **The whole thing is still desk reasoning.** The bank went 15 → 19 without a
+  single child playing any of it. As research-A put it: *this should change what
+  gets built next week; it should not change what anybody believes.*
+
+
+### 14g · Round four — the round that measured things, and then said stop
+
+Five more lanes: a re-audit against 14a's predictor, an adversarial check on
+everything round three shipped, the two deferred renderer changes, a **measured**
+analysis of the long wait, and research on the thesis risk. The three most useful
+outputs were all corrections, two of them to work shipped hours earlier.
+
+#### The bugs round three introduced, and the ones it missed
+
+| Bug | What it did |
+|---|---|
+| **`turnOnAgain` parity** | A turnOnAgain game runs a sequence across **one** card, but `advance` still incremented — so pressing "Next" alone dealt a **brand-new card labelled "same sentence"**. A new card now restarts the sequence. |
+| **Same Sound had no reachable loss** | `explain` said made-up words count, so nobody can ever get stuck, so *"Somebody got stuck"* described an impossible event. Rebuilt as an **asymmetric rule** — a made-up word is fine from the child and not from the grown-up — which is the only handicap a six-year-old cannot see through. |
+| **Silly Statues' tally was dead** | It counted rounds where **nobody** lost, in a game where somebody always loses, and reset every round. It would have read 0 all session. Deleted. |
+| **Odd One Out was made worse** | It got `turnOnAgain` without the child-first flip its two siblings got, so the child picked *after* the adult took the obvious answer. Flipped. |
+| **`playPattern` dealt twice per visible round** | It deals on the half of the round that shows no pattern, burning the item unseen **and** advancing `state.rounds`, so Copy That reached the hard tier in half the plays every other game needs — §13b, still live in one renderer. |
+
+**And "Again" was declined for the hold-to-reveal renderers**, correctly:
+`holdToReveal` already redraws on release, so the pattern is *already* infinitely
+repeatable with no button. §14f's claim that the `playSecretToChild` change fixes
+three games was also wrong — it fixes **two**. You Know I Don't has no swap: the
+child holds the secret every round, which is the title.
+
+#### ⭐ The escalation ratchet points the wrong way — two lanes, independently
+
+`autoTier` climbed on a **per-game round counter** with no view of the clock. The
+block of comment directly above it says the tiers are an **age proxy** — and a
+round counter cannot be one, because *a child does not get older during a wait,
+they get tired.* That argument needs no citation. The measurement:
+
+| parent behaviour | easy | medium | **hard** |
+|---|---|---|---|
+| never switches game | 7% | 10% | **69%** |
+| switches every 5 rounds | 31% | 43% | 12% |
+
+> **The app got harder in exact proportion to how tired everybody was** — because
+> the parent who stays in one game is the one who ran out of energy to browse.
+
+The published evidence points the same way: continuous attention runs ~29.6 s in
+children against 76 s in adults, and over a six-minute task children decline
+−27.4% while adults decline −2.5%. The fatigue is **asymmetric and arrives inside
+six minutes**, and the parent has no cue because it did not happen to them.
+Fixed: the climb now caps at medium once the wait is past halfway, using the clock
+the app already keeps. The parent's younger/older control still overrides in both
+directions. **Guarded**, because nothing else would have noticed it going.
+
+#### What the measurement found that nobody had looked at
+
+- **~39% of the bank is unreachable.** `autoTier` terminates on hard and never
+  returns, so an un-nudging parent only ever sees *2 easy + 3 medium + all hard*
+  — 128 of 329 dealable items stranded.
+- **An item repeats at deal #13** (median; range 11–16). At 30 s–2 min a round, a
+  round would have to run over **three minutes** for that to fall outside a
+  40-minute wait. Switching games every 5 rounds drops the repeat probability
+  from ~0.85 to ~0.02.
+- **The length question has two real answers.** The largest `needsMinutes` is 12,
+  so 15 / 30 / 40 / "no idea" produce a **byte-identical shelf**. Three of the
+  five buttons on the first screen change nothing.
+- **Both controls a tired parent reaches for are `Math.random()`.** "Pick one for
+  us" is `randomOf(fits)` — the unplayed-first sort does not touch it — and
+  `state.opened` is set on **view**, not play, so browsing burns the unplayed flag
+  of every tile it passes. That flag is the library's only memory.
+- **13 of 19 games forget whose turn it is** when you tap "All games" and come
+  back, because `turn`, `count`, `keeper` and `leader` are closure locals. One tap
+  silently restarts **Sausages' 4:2 ratio, Buzz's parity flip, and Higher or
+  Lower's alternating keeper** — the three specific repairs §13d and §14c shipped.
+- **Three games never deal at all** (`playNotepad` deals once per session,
+  `playHideIt` only peeks) — correct, since their content is the room or the list,
+  but it means §12's bet is now measurable: **It's In This Room, I Went to the Shop
+  and The Story have a flat staleness curve across 40 minutes and cost one bank
+  item between them.** They are the only three games that cannot suffer minute
+  twelve.
+
+🔤 **The rule this produces:** *minute twelve is a sequencing problem, not a
+content problem.* Topping up every hard tier — about 35 new items, a third of a
+year of item-writing — moves the median first repeat from deal #13 to #16. **Three
+rounds.** §14b's "repair beats adding" now has a number attached.
+
+#### The thesis risk got its first real number
+
+**44% of US parents of 0–8 use screens "to keep their child occupied when in
+public (e.g. doctor's office)"** — the risk, measured, in this product's exact
+setting. From the same instrument, **56% use screens "to bond with or relax
+together"**, so co-play is not niche either (Common Sense Census 2025, n=1,578,
+probability panel, ±2.9%).
+
+🛑 **And the strongest published argument against this product:** *Supermarket
+Speak* (2015, n=71) is the closest existing test of this exact mechanism — a
+scripted line for the adult, delivered at the moment of waiting. It worked in the
+low-income store (5.60 vs 1.53, p=.001) and **did nothing in the middle-income
+stores (4.77 vs 4.65, p=.92)** — where the paying customer for an ad-free paid app
+lives. Underpowered, so not fatal. It belongs in CLAUDE.md's risk table.
+
+**Also not written down anywhere before:** the real competitor may be **the
+parent's own phone**, not the child's cartoon. Nothing in the design is aimed at
+that.
+
+#### 🛑 The verdict: stop looping
+
+The sense-check lane was asked whether more rounds help, and the answer is
+evidenced rather than rhetorical:
+
+> Count §14c's nine repairs against §14a's finding: **one of the nine targets
+> losability, and the cannot-lose nine are still nine.** The ratio improved 9/15 →
+> 9/19 purely by dilution, which §14b explicitly says is not the fix.
+
+Four rounds produced an excellent diagnosis and then largely did not act on it.
+Every lane now reasons from the same four documents; a fifth round is a fifth
+reading of the same file. **The three questions actually left — does a six-year-old
+want a losable parent, is Word Chain worth keeping, is I Went to the Shop the
+strongest game in the bank or a defective one — are all settled by one afternoon
+with a child and none of them by an agent.**
+
+#### Applied — Joseph said do the fixes
+
+1. ✅ **"Pick one for us" prefers unopened**, and `state.opened` moved from
+   `screenExplain` into the Start button. Browsing with "Something else" used to
+   burn the unplayed flag of every game it flashed past, corrupting the library's
+   only memory.
+2. ✅ **A used-up tier spills DOWN instead of reshuffling.** Measured against the
+   real bank, with the suite's own parser: **median first repeat moved from deal
+   #13 to #20**, worst game from #11 to #16, range 11–16 → 16–29. All 329
+   dealable items are now reachable without the parent touching a control; about
+   a third of them were stranded before. Down only, one step at a time.
+3. ✅ **`turn`, `count`, `keeper` and `leader` moved into `state.play`.** They were
+   closure locals, so one tap on "All games" — the leftmost button on every play
+   screen — silently reset them. That is Sausages' 4:2 ratio, Buzz's parity flip
+   and Higher or Lower's alternating keeper, i.e. three of the repairs this
+   session shipped, undone by the most reachable button in the app. **Guarded**,
+   because this is the second time closure-held state has caused this exact class
+   of bug (§13e was the first, with the story the notepad deleted).
+4. ✅ **The deck is capped.** Eight rounds into one game, "All games" relabels
+   itself *"Try a different game"*. Staying put gives ~85% odds of a repeated item
+   in a long wait; switching drops it to ~2%. This is the first place the app
+   actually performs *be the dealer, not the deck*.
+
+#### ❌ Not applied — cutting the length question to two chips
+
+The analysis was right that the length question does not change the **shelf**:
+the largest `needsMinutes` is 12, so 15 / 30 / 40 / "no idea" are the same set of
+games. But it does not follow that the question is a lie, and cutting it would
+break two live things:
+
+- **`state.minutes` sets `state.endsAt`,** which is the countdown the parent
+  actually reads — *"about 7 min left"*.
+- **The new tier cap keys off it.** `lateInTheWait()` compares time remaining
+  against the total, so collapsing 15/30/40 into "longer" would leave the
+  escalation with nothing to measure halfway against.
+
+So the question earns its place through the clock, not the shelf. The honest
+version of the finding is narrower: **`needsMinutes` tops out at 12, so no game is
+gated on a long wait** — which is worth knowing, and is an argument about the
+bank, not about the opening screen.
+
+#### Decided — flagged, not cut
+
+**Word Chain and Count It were both recommended CUT** by the re-audit, with
+specific evidence in §14f. **Joseph's call: keep them, and mark them.** Each now
+carries a `WEAK` comment inside its object in `index.html` giving the argument
+against it *and* the smallest change that would fix it — `grep WEAK index.html`
+finds them.
+
+The reasoning is worth keeping: a game that is weak but present can be repaired
+by the next person who opens the file, and the note tells them how. A game that
+is cut is a decision nobody can revisit without reading the git history. **This
+is the same instinct as build law 3 — keep something showable — applied to a
+game rather than to the app.**
+
+The marker is deliberately **developer-facing only**. Nothing in the UI tells a
+parent that a game is second-rate; that would be the app arguing against its own
+shelf in front of the customer.
+
+#### Held, ranked, for whenever the code is next opened
+
+*(1–4 below are done — see above. Kept for the reasoning.)*
+
+1. **"Pick one for us" prefers unopened** (~2 lines), and move `state.opened` from
+   `screenExplain` into `game.play` so browsing stops corrupting it.
+2. **Spill the tier DOWN when a tier wraps** rather than restarting (~4 lines) —
+   moves the median first repeat from #13 to #20 and recovers all 128 stranded
+   items at zero content cost. ⚠️ Down only; hard→easy in one jump is the §13b bug
+   in a new hat.
+3. **Move `turn`/`count`/`keeper`/`leader` into `state`** (~6 lines), the way
+   `playHideIt` already reads `state.held`. Fixes 13 of 19 games.
+4. **Cap the deck** — after ~8 rounds in one game, relabel the ghost button *"Try
+   a different game"*. Largest measured effect in the analysis, and it is literally
+   *be the dealer, not the deck*, which the app does not currently implement.
+5. **Cut the length question to two chips.** It presently lies about mattering.
+6. **Two cuts, still Joseph's call:** Word Chain and Count It, both recommended CUT
+   by the re-audit with specific evidence, both held because deleting content is
+   the owner's decision, not the loop's.
+
+
+---
+
 ## Related
 
 - `docs/open-questions.md` — Q3 (sequence vs one long game) and Q6 (age range) both get evidence from this test
