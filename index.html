@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>The Waiting Room</title>
+<style>
+  :root{
+    --bg:#FAF7F2; --card:#FFFFFF; --ink:#1F1B16; --soft:#6B625A;
+    --line:#E6DFD5; --accent:#0F6E62; --accent-ink:#FFFFFF; --warn:#B24A1E;
+    --chip:#EFE9DF; --learn:#2C5D8A; --radius:18px;
+  }
+  /* One of the four named scenarios is a car at night. Every colour in this
+     file routes through the tokens above, so dark mode is a swap, not a fork. */
+  html{color-scheme:light dark}
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#16130F; --card:#211D18; --ink:#F2EDE5; --soft:#A79C8E;
+      --line:#332D26; --accent:#2E9C8B; --accent-ink:#06120F;
+      --chip:#2B251E; --learn:#7FB2DC; --warn:#E08A5C;
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  button{touch-action:manipulation; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none}
+  html,body{margin:0; height:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:400 17px/1.5 ui-rounded,-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;
+    display:flex; flex-direction:column;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right)
+            env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  header{
+    display:flex; align-items:center; gap:12px;
+    padding:10px 16px; border-bottom:1px solid var(--line); min-height:50px; flex:0 0 auto;
+  }
+  #clock{font-variant-numeric:tabular-nums; font-weight:600; font-size:15px; color:var(--soft)}
+  header .spacer{flex:1}
+  .link{
+    background:none; border:none; color:var(--soft); font:inherit; font-size:14px;
+    padding:8px 4px; cursor:pointer; text-decoration:underline; text-underline-offset:3px;
+  }
+
+  main{
+    flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    display:flex; flex-direction:column; padding:16px 16px 24px;
+    max-width:680px; width:100%; margin:0 auto;
+  }
+  .grow{flex:1; display:flex; flex-direction:column; justify-content:center; min-height:0}
+  .top{flex:0 0 auto}
+
+  h1{font-size:clamp(24px,7vw,30px); line-height:1.15; margin:0 0 6px; letter-spacing:-.02em}
+  h2{font-size:clamp(20px,5.6vw,24px); line-height:1.2; margin:0 0 10px; letter-spacing:-.01em}
+  .lede{color:var(--soft); margin:0 0 20px; font-size:16px}
+  .eyebrow{font-size:12px; letter-spacing:.09em; text-transform:uppercase; color:var(--soft); font-weight:600; margin:0 0 8px}
+
+  .stack{display:flex; flex-direction:column; gap:9px}
+  button.opt, button.go{
+    font:inherit; font-size:clamp(17px,4.6vw,19px); font-weight:600; text-align:left;
+    padding:16px 18px; min-height:56px; border-radius:var(--radius);
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+    cursor:pointer; width:100%;
+  }
+  button.opt small{display:block; font-weight:400; font-size:14px; color:var(--soft); margin-top:2px}
+  button.opt:active,.tile:active{transform:scale(.99)}
+  button.go{background:var(--accent); color:var(--accent-ink); border-color:var(--accent); text-align:center}
+  button.ghost{
+    font:inherit; font-size:16px; font-weight:600; padding:14px 16px; min-height:50px;
+    border-radius:var(--radius); border:1px solid var(--line); background:var(--card);
+    color:var(--ink); cursor:pointer; width:100%;
+  }
+  .row{display:flex; gap:9px}
+  .row>*{flex:1}
+
+  /* ---- the library ---- */
+  .constraints{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 12px}
+  .chip{
+    background:var(--chip); border:none; border-radius:999px; padding:8px 13px;
+    font:inherit; font-size:14px; font-weight:600; color:var(--ink); cursor:pointer;
+  }
+  .chip .x{color:var(--soft); font-weight:400; margin-left:4px}
+  #search{
+    font:inherit; font-size:16px; width:100%; padding:13px 16px; min-height:48px;
+    border:1px solid var(--line); border-radius:var(--radius);
+    background:var(--card); color:var(--ink); margin-bottom:12px;
+  }
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(134px,1fr));
+    gap:10px; margin-bottom:16px;
+  }
+  .tile{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px 12px 12px; text-align:left; font:inherit; color:var(--ink);
+    cursor:pointer; display:flex; flex-direction:column; gap:5px; min-height:142px;
+  }
+  .tile .icon{font-size:34px; line-height:1}
+  .tile .name{font-size:16px; font-weight:700; line-height:1.2; letter-spacing:-.01em}
+  .tile .blurb{font-size:12.5px; color:var(--soft); line-height:1.3}
+  .tile .tags{margin-top:auto; padding-top:6px; font-size:11px; color:var(--soft); font-weight:700; letter-spacing:.04em; text-transform:uppercase}
+  .tile .tags .learn{color:var(--learn)}
+  .empty{color:var(--soft); text-align:center; padding:24px 10px; font-size:15px}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px 18px; margin-bottom:14px;
+  }
+  .say{font-size:clamp(19px,5.2vw,23px); line-height:1.35; margin:0}
+  .say-label{font-size:12px; letter-spacing:.09em; text-transform:uppercase; color:var(--soft); font-weight:600; margin:0 0 10px}
+
+  .secret{
+    background:var(--accent); color:var(--accent-ink); border:none;
+    border-radius:var(--radius); padding:28px 18px; margin-bottom:14px;
+    text-align:center; cursor:pointer; width:100%; font:inherit; min-height:150px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+  }
+  .secret .hint{font-size:14px; opacity:.85}
+  .secret .value{font-size:clamp(22px,6.2vw,28px); font-weight:700; line-height:1.3}
+  .secret .emoji{font-size:clamp(44px,13vw,56px); line-height:1}
+  .secret .number{font-size:clamp(52px,16vw,72px); font-weight:700; line-height:1; font-variant-numeric:tabular-nums}
+
+  /* session-only scoreboard — tap whoever was closest */
+  .score{display:flex; gap:9px; margin-bottom:10px}
+  .scorer{
+    flex:1; font:inherit; background:var(--card); border:1px solid var(--line);
+    border-radius:var(--radius); padding:10px 8px; cursor:pointer; min-height:66px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  }
+  .scorer:active{transform:scale(.98)}
+  .scorer .who{font-size:11px; text-transform:uppercase; letter-spacing:.07em; color:var(--soft); font-weight:700}
+  .scorer .n{font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1}
+
+  .big{font-size:clamp(21px,5.8vw,26px); line-height:1.35; font-weight:600; margin:0}
+  .listline{margin:0 0 10px}
+  .listline:last-child{margin-bottom:0}
+  .or{text-align:center; color:var(--soft); font-size:14px; font-weight:600; margin:12px 0; letter-spacing:.06em}
+  .pattern{font-size:clamp(26px,8vw,34px); line-height:1.5; letter-spacing:.08em}
+
+  input[type=text].line{
+    font:inherit; font-size:18px; width:100%; padding:14px 16px; min-height:54px;
+    border:1px solid var(--line); border-radius:var(--radius); background:var(--card); color:var(--ink);
+  }
+  .turn{font-size:14px; color:var(--soft); margin:0 0 8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+  .turn .sp{flex:1}
+  .turn .lvl{
+    background:var(--chip); border:none; border-radius:999px; padding:7px 12px;
+    font:inherit; font-size:12px; font-weight:700; color:var(--soft); cursor:pointer;
+  }
+  .turn .lvl:disabled{opacity:.35}
+  .tally{
+    display:flex; gap:9px; align-items:stretch; margin-bottom:14px;
+  }
+  .tally .count{
+    flex:0 0 88px; background:var(--card); border:1px solid var(--line);
+    border-radius:var(--radius); display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:1px;
+  }
+  .tally .count .n{font-size:28px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1}
+  .tally .count .who{font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--soft); font-weight:700}
+  .tally .add{flex:1; font:inherit; font-size:17px; font-weight:600; min-height:70px;
+    border:1px solid var(--line); border-radius:var(--radius);
+    background:var(--card); color:var(--ink); cursor:pointer}
+  .wordmark{
+    font-size:13px; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--soft); margin:0 0 22px;
+  }
+  .story p{margin:0 0 10px; font-size:18px; line-height:1.5}
+  .story p:last-child{margin-bottom:0}
+
+  footer{margin-top:auto; padding-top:16px; flex:0 0 auto}
+</style>
+</head>
+<body>
+
+<header>
+  <span id="clock"></span>
+  <span class="spacer"></span>
+  <button class="link" id="restart" hidden>Start over</button>
+</header>
+
+<main id="app"></main>
+
+<script>
+/* ============================================================
+   THE WAITING ROOM — hand-written prototype bank.
+   One file, no framework, no build step.
+   See docs/game-selection.md for the rules every game obeys.
+
+   Three structural things in the data below:
+
+   1. Every game is a TYPE (fixed rules) + its own ITEM LIST.
+      The item lists are different shapes per type. That means
+      the generator's job is "write items", not "invent games".
+
+   2. Item lists are tiered easy -> medium -> hard. Rounds walk
+      up the tiers, so a game gets harder the longer you play.
+
+   3. LANGUAGE RULE: every word here has to be readable and
+      understandable by a young child. Short words, plain
+      sentences, nothing abstract. The strictest case is
+      "You Know, I Don't", where the CHILD reads the screen.
+   ============================================================ */
+
+const NOISE = { quiet:0, normal:1, loud:2 };
+const NOISE_NAMES = Object.keys(NOISE);
+
+const GAMES = [
+
+  /* ---------- SPOTTING ---------- */
+  {
+    id:"in-this-room", title:"It's In This Room", icon:"\u{1F50D}", tag:"fun",
+    blurb:"You pick it. The phone keeps you honest.",
+    keywords:"i spy spot find look room hunt search hide",
+    noise:NOISE.quiet, needsMinutes:3,
+    explain:"I'm going to pick something in this room, and the phone is going to remember it so I can't cheat. You have to guess what it is — I'll only say hotter or colder.",
+    secretHint:"This is what you picked.", nextLabel:"They got it — hide another",
+    // The item list below is NOT the game. It is only the "can't think of one"
+    // nudge — a category to look for, never the answer itself.
+    items:{
+      easy:[
+        "something blue","something round","something soft","something with a number on it",
+        "something made of metal","something that opens and shuts","something that fits in your pocket"
+      ],
+      medium:[
+        "something with a battery in it","something older than you","something nobody has touched today",
+        "something that would break if you dropped it","something made of paper",
+        "something holding something else up","something with more than four corners",
+        "something that came from far away"
+      ],
+      hard:[
+        "something you would not need on the moon","something lots of people have touched",
+        "something that looks like wood but is not","something that makes a sound",
+        "something with a hole in it","something you could not lift",
+        "something warmer than your hand","something that is exactly two colours",
+        "something that has a shadow right now","something that would float"
+      ]
+    },
+    play: playHideIt
+  },
+
+  {
+    id:"first-letter", title:"First Letter Hunt", icon:"\u{1F524}", tag:"learning",
+    blurb:"Find things that start with a letter.",
+    keywords:"letters alphabet abc spelling phonics learning find room",
+    noise:NOISE.quiet, needsMinutes:3, cardLabel:"Find something starting with",
+    turns:["You go first","Their turn"], tally:"found", nextLabel:"New letter",
+    explain:"The phone gives us a letter. We both look around and find as many things as we can that start with it.",
+    items:{
+      easy:["B","C","S","T","M","P","D"],
+      medium:["G","H","L","R","W","F","N"],
+      hard:["E","K","V","A","O","I","U"]
+    },
+    play: playCard
+  },
+
+  {
+    id:"count-it", title:"Count It", icon:"\u{1F522}", tag:"learning",
+    blurb:"Count things in the room together.",
+    keywords:"count counting numbers maths math learning room how many",
+    noise:NOISE.quiet, needsMinutes:3, cardLabel:"Count how many",
+    turns:["Both count on your own, then say it together"], nextLabel:"Next thing to count",
+    explain:"The phone tells us something to count in this room. We both count, then see if we got the same answer.",
+    items:{
+      easy:["chairs you can see","windows in this room","doors you can see","shoes in this room"],
+      medium:[
+        "legs in this room — people and chairs","things that are blue","things made of glass",
+        "bags you can see","things with writing on them"
+      ],
+      // "corners in this room" and "older than you" are ambiguous or
+      // unknowable — both start an argument the phone cannot referee.
+      hard:[
+        "things with wheels","things that plug in",
+        "letters in the longest word you can see","buttons you can see",
+        "things made of wood","different colours on one person's clothes"
+      ]
+    },
+    play: playCard
+  },
+
+  /* ---------- GUESSING ---------- */
+  {
+    id:"you-know-i-dont", title:"You Know, I Don't", icon:"\u{1F92B}", tag:"fun",
+    blurb:"They hold the secret. You ask yes-or-no.",
+    keywords:"twenty 20 questions guess secret yes no thinking",
+    noise:NOISE.quiet, needsMinutes:10,
+    explain:"You get to look at the phone — don't show me. I have to work out what it is, and you can only say yes or no.",
+    secretHint:"Don't show them!", nextLabel:"Guessed it — next one",
+    items:{
+      easy:[
+        ["\u{1F418}","an elephant"],["\u{1F355}","a pizza"],["\u{1F692}","a fire truck"],["\u{1F9E6}","a sock"],
+        ["\u{1F427}","a penguin"],["\u{1F388}","a balloon"],["\u{1F9C0}","cheese"],["\u{1F68C}","a bus"]
+      ],
+      medium:[
+        ["\u{1F6A6}","a traffic light"],["\u{1F3F0}","a castle"],["\u{1F99E}","a lobster"],["\u{1F3BA}","a trumpet"],
+        ["\u{1FA9C}","a ladder"],["\u{1F9CA}","an ice cube"],["\u{1F5FF}","a statue"],["\u{1F4EE}","a postbox"],
+        ["\u{1FA81}","a kite"],["\u{1F3A0}","a merry-go-round"]
+      ],
+      // Yes/no questions do not converge on "a dream" or "an echo", so the
+      // parent loses for reasons that feel unfair — which is how a parent
+      // quits a game. Hard should mean specific, not abstract.
+      hard:[
+        ["\u{1F308}","a rainbow"],["\u{2744}\u{FE0F}","a snowflake"],["\u{1FAE7}","a bubble"],
+        ["\u{1F326}\u{FE0F}","a storm"],["\u{1F927}","a sneeze"],["\u{1F30B}","a volcano"],
+        ["\u{26F2}","a fountain"],["\u{1F989}","an owl"],["\u{2603}\u{FE0F}","a snowman"],
+        ["\u{1F41D}","a beehive"]
+      ]
+    },
+    play: playSecretToChild
+  },
+
+  {
+    id:"higher-lower", title:"Higher or Lower", icon:"\u{1F3AF}", tag:"learning",
+    blurb:"Guess the number. Higher or lower?",
+    keywords:"numbers number guess higher lower maths math counting learning range",
+    noise:NOISE.quiet, needsMinutes:3,
+    explain:"One of us holds a secret number and the other one guesses. If you are wrong I say higher or lower, and you go again. Then we swap over.",
+    // The item is the range. The number inside it is picked fresh each round,
+    // so this game needs no bank at all beyond a handful of ranges.
+    items:{
+      easy:[ "1 and 5", "1 and 10", "1 and 12", "5 and 15" ],
+      medium:[ "1 and 20", "1 and 30", "10 and 40", "1 and 50" ],
+      hard:[ "1 and 60", "20 and 80", "1 and 100", "50 and 150" ]
+    },
+    play: playHigherLower
+  },
+
+  {
+    id:"odd-one-out", title:"Odd One Out", icon:"\u{1F9E9}", tag:"learning",
+    blurb:"Which one doesn't belong? Say why.",
+    keywords:"odd one out thinking sorting groups learning reason why",
+    noise:NOISE.quiet, needsMinutes:3, cardLabel:"Which one doesn't belong?",
+    turns:["Grown-up picks first, and says why","Their turn, and it has to be a different one"],
+    explain:"I read you three things. You pick the one that doesn't belong — and then you tell me why. There's more than one right answer.",
+    items:{
+      easy:[
+        ["apple","banana","chair"],["dog","cat","car"],["red","blue","cold"],
+        ["shoe","sock","spoon"],["rain","snow","sand"]
+      ],
+      medium:[
+        ["sun","lamp","moon"],["bus","bike","boat"],["milk","water","bread"],
+        ["run","jump","sleep"],["tree","flower","rock"],["hand","foot","hat"]
+      ],
+      hard:[
+        ["clock","calendar","cup"],["whisper","shout","listen"],["ice","steam","stone"],
+        ["bird","plane","cloud"],["book","song","picture"],["door","window","wall"]
+      ]
+    },
+    play: playCard
+  },
+
+  /* ---------- WORDS ---------- */
+  {
+    id:"same-sound", title:"Same Sound", icon:"\u{1F3B5}", tag:"learning",
+    blurb:"Say a word that rhymes.",
+    keywords:"rhyme rhyming words sounds phonics reading learning",
+    noise:NOISE.quiet, needsMinutes:2, cardLabel:"Say a word that rhymes with",
+    turns:["You go first","Their turn"], tally:"rhymes", nextLabel:"New word",
+    explain:"I say a word. You say one that rhymes with it. Then you pick a word for me. Made-up words count if they sound right.",
+    items:{
+      easy:["cat","dog","sun","bee","tree","hat","car","bed"],
+      medium:["ring","hand","blue","night","cake","door","fish","star"],
+      hard:["spoon","chair","snail","bread","cloud","green","mouse","school"]
+    },
+    play: playCard
+  },
+
+  {
+    id:"word-chain", title:"Word Chain", icon:"\u{1F517}", tag:"learning",
+    blurb:"Last letter starts the next word.",
+    keywords:"words spelling letters chain vocabulary learning alphabet",
+    noise:NOISE.quiet, needsMinutes:5, cardLabel:"Start with",
+    turns:["You go first","Their turn"], tally:"words", nextLabel:"New start word",
+    explain:"I say a word. You say a word that starts with the last letter of mine. Then I do the same with yours. No word twice.",
+    items:{
+      easy:["cat","dog","sun","bus","tree","hat"],
+      medium:["window","garden","pencil","rocket","monkey","basket"],
+      // Seed words must end in a productive consonant. E and Y are chain
+      // killers, and "orange" is a spelling-versus-sound trap.
+      hard:["dinosaur","hospital","penguin","computer","blanket","tractor"]
+    },
+    play: playCard
+  },
+
+  {
+    id:"shop", title:"I Went to the Shop", icon:"\u{1F6D2}", tag:"learning",
+    blurb:"Remember the whole list, then add one.",
+    keywords:"memory remember list shop shopping learning order sequence",
+    noise:NOISE.quiet, needsMinutes:8,
+    explain:"I went to the shop and I bought something. You say the whole list back to me, then add one more thing. Then it's my turn.",
+    notepad:{
+      counter:"things on the list",
+      kid:"Their turn. They say the whole list, then add one thing. You type the new one.",
+      adult:"Your turn. Say the whole list out loud, then add one thing and type it.",
+      read:"Show the list", listLabel:"The list so far"
+    },
+    items:{
+      easy:["an apple","a red hat","a big fish","a yellow boot"],
+      medium:["a jar of honey","a very small drum","a wobbly ladder","a talking parrot"],
+      // A memory game wants picturable things — the picture is the memory aid.
+      hard:["a purple spotty umbrella","a very loud orange kettle","a bag of angry bees","a very polite goat"]
+    },
+    play: playNotepad
+  },
+
+  /* ---------- TALKING & IMAGINING ---------- */
+  {
+    id:"would-you-rather", title:"Would You Rather", icon:"⚖️", tag:"fun",
+    blurb:"Pick one. Then say why.",
+    keywords:"would rather choose pick either or easy lazy talking",
+    noise:NOISE.quiet, needsMinutes:2, cardLabel:"Would you rather",
+    turns:["Grown-up answers first, and says why","Their turn to answer"],
+    explain:"I read you two things. You pick one — and then you have to say why.",
+    items:{
+      easy:[
+        ["be able to talk to dogs","be able to talk to birds"],
+        ["have hands for feet","have feet for hands"],
+        ["have spaghetti hair","have sandpaper teeth"],
+        ["fight one duck as big as a horse","fight a hundred horses as small as ducks"],
+        ["always have to hop","always have to whisper"],
+        ["have it rain chocolate milk","have it snow marshmallows"],
+        ["have a slide instead of stairs","have a trampoline instead of a floor"],
+        ["sneeze glitter","burp bubbles"]
+      ],
+      medium:[
+        ["be invisible for a whole day","be able to fly for one hour"],
+        ["know what every animal is saying","be able to speak every language"],
+        ["never have to sleep again","never have to eat again"],
+        ["be the fastest kid alive","be the strongest kid alive"],
+        ["be able to stop time for ten minutes a day","be able to go back ten seconds, once a day"],
+        ["always pick what's for dinner","always pick what's on the radio"],
+        ["have a robot that does your jobs","have a robot that is your best friend"],
+        ["be able to breathe underwater","be able to walk through walls"]
+      ],
+      hard:[
+        ["have a nose that beeps when you tell a lie","have ears that grow when you are bored"],
+        ["eat only pizza for the rest of your life","never eat pizza again"],
+        ["have a pet dinosaur that is very naughty","have a pet dragon that is very lazy"],
+        ["be able to make anything tiny","be able to make anything huge"],
+        ["have a jetpack that only works on Tuesdays","have a boat that can drive on roads"],
+        ["be able to talk to your toys","be able to make your toys walk about"],
+        ["have a door in your room that goes anywhere","have a window that shows any day you like"],
+        ["be the only one who can fly","be the only one who can turn invisible"]
+      ]
+    },
+    play: playCard
+  },
+
+  {
+    id:"finish-it", title:"Finish the Sentence", icon:"✏️", tag:"fun",
+    blurb:"They finish it. Silliest wins.",
+    keywords:"finish sentence silly make up imagination talking funny",
+    noise:NOISE.quiet, needsMinutes:2, cardLabel:"Finish this",
+    turns:["Grown-up finishes it first","Now their turn, same sentence"],
+    explain:"I start a sentence, you finish it. The sillier the better. Then you start one for me.",
+    items:{
+      easy:[
+        "The dog opened the fridge and found…","I woke up and my bed was on…",
+        "The teacher's hat was full of…","Under my bed there lives a…",
+        "The biggest sandwich in the world had…"
+      ],
+      medium:[
+        "The reason the moon is late tonight is…","Nobody goes in that cupboard because…",
+        "The cat has been saving up for…","If chairs could walk, the first thing they'd do is…",
+        "The rain stopped halfway down because…"
+      ],
+      hard:[
+        "The reason there is a horse in the kitchen is…","My teacher's real job at night is…",
+        "The dog wrote a letter and it said…","They opened the door in the tree and inside was…",
+        "The bus driver stopped and told everybody…","They painted the whole town green so that…"
+      ]
+    },
+    play: playCard
+  },
+
+  {
+    id:"story-we-are-writing", title:"The Story We're Both Writing", icon:"\u{1F4D6}", tag:"fun",
+    blurb:"One sentence each. No peeking.",
+    keywords:"story write make up tale sentence imagination taking turns",
+    noise:NOISE.normal, needsMinutes:12,
+    explain:"One sentence each. I'll start. No peeking at what the other one puts — we read the whole thing at the end.",
+    notepad:{
+      counter:"sentences so far",
+      kid:"Their turn. They say a sentence out loud — you type it in.",
+      adult:"Your turn. Type one sentence. Don't read it out.",
+      read:"Read the whole thing", listLabel:"The story so far"
+    },
+    items:{
+      easy:[
+        "The cat had learned to use the doorbell.",
+        "Nobody noticed the dog was wearing shoes.",
+        "The box on the step was ticking, very politely.",
+        "There were stairs in the middle of the field, going up to nothing.",
+        "A very small dragon had moved into the letterbox."
+      ],
+      medium:[
+        "Every clock in the house was running backwards, and only Grandad looked pleased.",
+        "The librarian handed him a book that was still warm.",
+        "On the first day of the holiday, the sea went away and did not come back.",
+        "The map was right, which was the whole problem.",
+        "The smallest penguin had a plan and would not explain it."
+      ],
+      hard:[
+        "The town had one rule, and nobody could remember why.",
+        "Everyone in the photo was smiling except the person taking it.",
+        "She had one minute to choose, and a sandwich in her hand.",
+        "The door at the back of the shop had been open the whole time.",
+        "The lift went down one more floor than the building had."
+      ]
+    },
+    play: playNotepad
+  },
+
+  {
+    id:"dont-say-yes", title:"Don't Say Yes", icon:"\u{1F64A}", tag:"fun",
+    blurb:"Answer without saying yes or no.",
+    keywords:"dont say yes no talking funny tricky questions game",
+    noise:NOISE.normal, needsMinutes:5, cardLabel:"Ask them",
+    turns:["You ask the questions","Their turn to ask you"], tally:"questions",
+    nextLabel:"They slipped — swap over",
+    explain:"I'm going to ask you questions. You have to answer every one without ever saying yes or no. If you slip, we swap.",
+    items:{
+      easy:[
+        "Are you sitting down right now?","Do you like ice cream?","Is your hair brown?",
+        "Are we in a waiting room?","Have you got shoes on?"
+      ],
+      medium:[
+        "Is it true you're the tallest person here?","Did you have breakfast today?",
+        "Would you like a pet snake?","Are you older than me?","Is the floor made of cheese?"
+      ],
+      hard:[
+        "So you're saying you'd rather have no birthday at all?","You do want to answer this one, don't you?",
+        "Am I right in thinking you agree with me?","Is it not true that you just said no?",
+        "You wouldn't say no to that, would you?"
+      ]
+    },
+    play: playCard
+  },
+
+  /* ---------- MOVING ---------- */
+  {
+    id:"silly-statues", title:"Silly Statues", icon:"\u{1F5FF}", tag:"fun",
+    blurb:"Freeze like the thing on the card.",
+    keywords:"statue freeze move body acting pretend silly moving funny",
+    // A freeze game whose own rules are "no talking, no laughing" is the
+    // quietest thing in the library. It was hidden from the clinic by a
+    // mis-set flag.
+    noise:NOISE.quiet, needsMinutes:3, cardLabel:"Freeze like",
+    nextLabel:"New statue",
+    explain:"The phone tells us a thing. We both freeze like it, and whoever moves first loses. No talking, no laughing.",
+    items:{
+      easy:["a tall tree","a sleepy cat","a robot","a snowman","a bird about to fly"],
+      // A statue prompt has to be a BODY SHAPE, not a feeling. A child
+      // cannot make their body into an aspiration.
+      medium:[
+        "a robot that ran out of battery","a very proud cat","a tree in a big wind",
+        "someone who just found money on the floor","a spider on a skateboard"
+      ],
+      hard:[
+        "a jellyfish taking a photo","a king who has lost his crown",
+        "someone carrying too many plates","a snail in a hurry",
+        "a T-rex trying to reach a high shelf","someone stuck in a very small box",
+        "a flamingo having a nap"
+      ]
+    },
+    play: playCard
+  },
+
+  {
+    id:"copy-that", title:"Copy That", icon:"\u{1F44F}", tag:"fun",
+    blurb:"Clap it back. Then they make one up.",
+    keywords:"clap copy rhythm pattern echo loud noisy car repeat music",
+    noise:NOISE.loud, needsMinutes:4,
+    explain:"The phone shows me a pattern. I do it, you copy it. Then you make one up and I copy you. A hand is a clap, a leg is a knee pat.",
+    secretHint:"Clap this", nextLabel:"Done — swap turns",
+    items:{
+      easy:[ "\u{1F44F} \u{1F44F}", "\u{1F44F} \u{1F44F} \u{1F44F}", "\u{1F44F} · \u{1F44F}" ],
+      medium:[
+        "\u{1F44F} · \u{1F44F} \u{1F44F}", "\u{1F44F} \u{1F44F} · \u{1F44F}",
+        "\u{1F44F} \u{1F44F} · \u{1F44F} \u{1F44F}", "\u{1F44F} \u{1F9B5} \u{1F44F}",
+        "\u{1F9B5} \u{1F9B5} \u{1F44F}"
+      ],
+      hard:[
+        "\u{1F44F} · \u{1F44F} · \u{1F44F} \u{1F44F}", "\u{1F44F} \u{1F44F} \u{1F44F} · \u{1F44F}",
+        "\u{1F44F} \u{1F9B5} \u{1F44F} \u{1F9B5}", "\u{1F9B5} \u{1F44F} \u{1F44F} \u{1F9B5}",
+        "\u{1F44F} \u{1F9B5} \u{1F9B5} \u{1F44F} \u{1F44F}",
+        "\u{1F9B5} \u{1F44F} \u{1F9B5} · \u{1F44F} \u{1F44F}"
+      ]
+    },
+    play: playPattern
+  }
+];
+
+/* ---- session state. All in memory; nothing leaves the phone. ---- */
+const state = {
+  minutes:null, noise:null, endsAt:null,
+  rounds:{}, used:{}, query:"",
+  // Per-game working state. It lives here rather than in a closure so that
+  // leaving a game via "All games" and coming back does not throw away the
+  // story you wrote or the thing you hid. The phone's job is to HOLD state.
+  notes:{}, held:{}, opened:{}, tier:{},
+  // Session-only scoreboard. Never written to storage, never survives a reload.
+  score:{ adult:0, kid:0 }
+};
+
+// A secret is held down, not toggled on. Releasing always hides it, so a
+// secret can never be left sitting on screen being looked at.
+let releaseSecret = null;
+function letGo(){ if(releaseSecret){ const f = releaseSecret; releaseSecret = null; f(); } }
+window.addEventListener("pointerup", letGo);
+window.addEventListener("pointercancel", letGo);
+
+function holdToReveal(id, set){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    releaseSecret = () => set(false);
+    set(true);
+  });
+}
+
+const app = document.getElementById("app");
+const clock = document.getElementById("clock");
+document.getElementById("restart").onclick = () => location.reload();
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const randomOf = arr => arr[Math.floor(Math.random() * arr.length)];
+const eyebrow = g => `<p class="eyebrow">${g.icon} ${esc(g.title)}</p>`;
+// Derived, never hand-written: the label and the filter can't disagree.
+const lengthLabel = g => g.needsMinutes + " min+";
+
+/* ---- escalation ------------------------------------------------
+   The tiers are really an AGE proxy, not a mastery ladder: the easy
+   Odd One Out (apple/banana/chair) is a four-year-old's game and the
+   hard one (whisper/shout/listen) is an eight-year-old's.
+
+   So it climbs on its own for the first few rounds, and then the
+   parent — who knows their child better than any age field would —
+   can move it either way and it stays where they put it. It used to
+   climb one way only, which stranded a four-year-old on eight-year-old
+   content by round three with no way back.
+------------------------------------------------------------------- */
+const TIERS = ["easy","medium","hard"];
+function autoTier(round){ return round < 2 ? 0 : round < 5 ? 1 : 2; }
+
+function tierOf(game){
+  const set = state.tier[game.id];
+  return set === undefined ? autoTier(state.rounds[game.id] || 0) : set;
+}
+function nudgeTier(game, dir){
+  state.tier[game.id] = Math.max(0, Math.min(2, tierOf(game) + dir));
+}
+
+// Pick an item without advancing the round. Used by escape hatches, which
+// should never push a stuck parent into harder content.
+function peekItem(game){
+  const list = game.items[TIERS[tierOf(game)]];
+  return randomOf(list);
+}
+
+function dealItem(game){
+  const round = state.rounds[game.id] = (state.rounds[game.id] || 0);
+  const tier = TIERS[tierOf(game)];
+  const list = game.items[tier];
+
+  if(!state.used[game.id]) state.used[game.id] = {};
+  let used = state.used[game.id][tier] || [];
+  if(used.length >= list.length) used = [];
+
+  let i;
+  do { i = Math.floor(Math.random() * list.length); } while(used.includes(i));
+  used.push(i);
+  state.used[game.id][tier] = used;
+  state.rounds[game.id] = round + 1;
+
+  return { item:list[i], round:round + 1 };
+}
+
+/* ---- the two answers are the whole filter ---- */
+function eligible(){
+  // "No idea" is the parent declining to constrain, so it must not quietly
+  // constrain. It used to substitute 15 and hide the longer games.
+  const mins = state.minutes === null ? Infinity : state.minutes;
+  return GAMES.filter(g => g.noise <= state.noise && g.needsMinutes <= mins);
+}
+function matchesSearch(g, q){
+  if(!q) return true;
+  return (g.title + " " + g.blurb + " " + g.keywords + " " + g.tag).toLowerCase().includes(q.toLowerCase());
+}
+
+/* ---- the referee ---- */
+/* The parent was told "best guess is fine", so rendering their guess as
+   7:42 in red is precision the number does not have, in the visual grammar
+   of a bomb timer, inside an app whose whole job is to stop "how much
+   longer?". Whole minutes, no seconds, no alarm. */
+function tick(){
+  if(!state.endsAt){ clock.textContent = ""; return; }
+  const left = state.endsAt - Date.now();
+  if(left <= 0){ clock.textContent = "past your guess"; return; }
+  const m = Math.ceil(left / 60000);
+  clock.textContent = m === 1 ? "about a minute left" : "about " + m + " min left";
+}
+setInterval(tick, 15000);
+
+/* ============================================================
+   SCREEN 1 — the two questions
+   ============================================================ */
+
+// `editing` means we arrived from a chip on the library, so there has to be
+// a way back that does not force the parent to re-answer both questions.
+function screenHowLong(editing){
+  document.getElementById("restart").hidden = state.noise === null;
+  app.innerHTML = `
+    <div class="grow">
+      ${editing ? "" : `<p class="wordmark">The Waiting Room</p>`}
+      <h1>How long are you stuck?</h1>
+      <p class="lede">Best guess is fine.</p>
+      <div class="stack">
+        <button class="opt" data-m="5">5 minutes</button>
+        <button class="opt" data-m="15">15 minutes</button>
+        <button class="opt" data-m="30">30 minutes</button>
+        <button class="opt" data-m="40">40 minutes or more</button>
+        <button class="opt" data-m="">No idea</button>
+        ${editing ? `<button class="ghost" id="cancel">Keep it as it is</button>` : ""}
+      </div>
+    </div>`;
+  app.querySelectorAll("[data-m]").forEach(b => b.onclick = () => {
+    state.minutes = b.dataset.m ? Number(b.dataset.m) : null;
+    // Only a new length restarts the clock. Changing the noise used to
+    // silently reset it to full, twelve minutes into a fifteen-minute wait.
+    state.endsAt = state.minutes ? Date.now() + state.minutes * 60000 : null;
+    tick();
+    editing ? screenLibrary() : screenNoise();
+  });
+  const cancel = document.getElementById("cancel");
+  if(cancel) cancel.onclick = screenLibrary;
+}
+
+function screenNoise(editing){
+  document.getElementById("restart").hidden = state.noise === null;
+  app.innerHTML = `
+    <div class="grow">
+      <h1>Can you make noise?</h1>
+      <p class="lede">A quiet clinic and a car are different games.</p>
+      <div class="stack">
+        <button class="opt" data-n="0">Keep it quiet<small>Waiting room, library, somebody's asleep</small></button>
+        <button class="opt" data-n="1">Normal talking<small>Nobody minds a conversation</small></button>
+        <button class="opt" data-n="2">We can be loud<small>The car, outside, home</small></button>
+        ${editing ? `<button class="ghost" id="cancel">Keep it as it is</button>` : ""}
+      </div>
+    </div>`;
+  app.querySelectorAll("[data-n]").forEach(b => b.onclick = () => {
+    state.noise = Number(b.dataset.n);
+    screenLibrary();
+  });
+  const cancel = document.getElementById("cancel");
+  if(cancel) cancel.onclick = screenLibrary;
+}
+
+/* ============================================================
+   SCREEN 2 — the library
+   ============================================================ */
+
+function tileHTML(g){
+  return `<button class="tile" data-id="${g.id}">
+      <span class="icon">${g.icon}</span>
+      <span class="name">${esc(g.title)}</span>
+      <span class="blurb">${esc(g.blurb)}</span>
+      <span class="tags">${lengthLabel(g)}${g.tag === "learning" ? ` &middot; <span class="learn">learning</span>` : ""}${state.opened[g.id] ? " &middot; played" : ""}</span>
+    </button>`;
+}
+
+function screenLibrary(){
+  document.getElementById("restart").hidden = false;
+  const fits = eligible().slice().sort(
+    (a,b) => (state.opened[a.id] ? 1 : 0) - (state.opened[b.id] ? 1 : 0));
+  const noiseLabel = NOISE_NAMES[state.noise];
+  const minsLabel = state.minutes ? state.minutes + " min" : "no idea how long";
+
+  app.innerHTML = `
+    <div class="top">
+      <div class="constraints">
+        <button class="chip" id="editLength">${esc(minsLabel)}<span class="x">&#9662;</span></button>
+        <button class="chip" id="editNoise">${esc(noiseLabel)}<span class="x">&#9662;</span></button>
+        <span class="chip" style="background:none;color:var(--soft);padding-left:2px">${fits.length} games</span>
+      </div>
+      <div class="stack" style="margin-bottom:14px">
+        <button class="go" id="surprise">Pick one for us</button>
+      </div>
+      <input type="text" id="search" placeholder="Search games&hellip;" autocomplete="off" value="${esc(state.query)}">
+      <div class="grid" id="grid">${fits.filter(g => matchesSearch(g, state.query)).map(tileHTML).join("")}</div>
+      <p class="empty" id="empty" hidden></p>
+    </div>`;
+
+  const grid = document.getElementById("grid");
+  const empty = document.getElementById("empty");
+  const search = document.getElementById("search");
+
+  function wireTiles(){
+    grid.querySelectorAll(".tile").forEach(t => t.onclick = () => {
+      screenExplain(GAMES.find(g => g.id === t.dataset.id));
+    });
+  }
+  search.oninput = () => {
+    state.query = search.value;
+    const shown = fits.filter(g => matchesSearch(g, state.query));
+    grid.innerHTML = shown.map(tileHTML).join("");
+    empty.hidden = shown.length > 0;
+    empty.innerHTML = `Nothing matches &ldquo;${esc(state.query)}&rdquo; inside those rules.`;
+    wireTiles();
+  };
+  wireTiles();
+
+  document.getElementById("surprise").onclick = () => screenExplain(randomOf(fits));
+  document.getElementById("editLength").onclick = () => screenHowLong(true);
+  document.getElementById("editNoise").onclick  = () => screenNoise(true);
+}
+
+/* ============================================================
+   SCREEN 3 — the hand-off
+   ============================================================ */
+
+function screenExplain(game){
+  state.opened[game.id] = true;
+  const noiseWord = NOISE_NAMES[state.noise];
+  app.innerHTML = `
+    <div class="grow">
+      <h2>${game.icon} ${esc(game.title)}</h2>
+      <p class="lede">${lengthLabel(game)} &middot; ${noiseWord}</p>
+      <div class="card">
+        <p class="say-label">Say this out loud</p>
+        <p class="say">&ldquo;${esc(game.explain)}&rdquo;</p>
+      </div>
+    </div>
+    <footer>
+      <div class="stack">
+        <button class="go" id="ready">Start</button>
+        <div class="row">
+          <button class="ghost" id="other">Something else</button>
+          <button class="ghost" id="back">All games</button>
+        </div>
+      </div>
+    </footer>`;
+  document.getElementById("ready").onclick = () => game.play(game);
+  document.getElementById("back").onclick = screenLibrary;
+  document.getElementById("other").onclick = () => {
+    const pool = eligible().filter(g => g.id !== game.id);
+    screenExplain(pool.length ? randomOf(pool) : game);
+  };
+}
+
+function footerControls(){
+  return `<footer><div class="row">
+      <button class="ghost" id="all">All games</button>
+      <button class="ghost" id="done">We're done</button>
+    </div></footer>`;
+}
+function wireFooter(){
+  document.getElementById("all").onclick  = screenLibrary;
+  document.getElementById("done").onclick = screenDone;
+}
+/* The round counter, plus the one control that matters: the parent moving
+   the content younger or older. Not "easier/harder" — that tells a child
+   who can read it that they failed. The tiers are an age proxy. */
+function roundStrip(game, label){
+  const t = tierOf(game);
+  return `<p class="turn">${label}
+      <span class="sp"></span>
+      <button class="lvl" data-d="-1"${t === 0 ? " disabled" : ""}>younger</button>
+      <button class="lvl" data-d="1"${t === 2 ? " disabled" : ""}>older</button>
+    </p>`;
+}
+function wireStrip(game, redeal){
+  app.querySelectorAll(".lvl").forEach(b => b.onclick = () => {
+    nudgeTier(game, Number(b.dataset.d));
+    redeal();
+  });
+}
+
+/* ============================================================
+   SCREEN 4 — the play surfaces, one per screen_role
+   ============================================================ */
+
+/* CARD — both read the same prompt. One item may be a string,
+   a pair (rendered as "or"), or a list (rendered as lines). */
+/* CARD — both read the same prompt.
+
+   Nine games share this one screen, which is why it carries three optional
+   behaviours instead of spawning nine renderers:
+
+   `turns`  — alternates a whose-turn line on every Next. Six games had a
+              "then we swap" rule living only in the spoken explain string,
+              which means a tired parent drops it by round two. A rule the
+              phone does not hold is a rule that does not exist.
+   `tally`  — a count neither player can hold while playing. Session-only.
+   `Again`  — redraws the SAME item. Every button in this app used to move
+              forward; a six-year-old wants the same joke four more times. */
+function playCard(game){
+  let deal = dealItem(game), turn = 0, count = 0;
+
+  const draw = () => {
+    const it = deal.item;
+    let body;
+    if(Array.isArray(it) && it.length === 2){
+      body = `<p class="big">${esc(it[0])}</p><p class="or">&mdash; or &mdash;</p><p class="big">${esc(it[1])}</p>`;
+    } else if(Array.isArray(it)){
+      body = it.map(x => `<p class="big listline">${esc(x)}</p>`).join("");
+    } else {
+      body = `<p class="big">${esc(it)}</p>`;
+    }
+    app.innerHTML = `
+      <div class="grow">
+        ${eyebrow(game)}
+        ${roundStrip(game, "Round " + deal.round)}
+        ${game.turns ? `<p class="turn">${esc(game.turns[turn % game.turns.length])}</p>` : ""}
+        <div class="card">
+          <p class="say-label">${esc(game.cardLabel || game.title)}</p>
+          ${body}
+        </div>
+        ${game.tally ? `<div class="tally">
+            <div class="count"><span class="n">${count}</span><span class="who">${esc(game.tally)}</span></div>
+            <button class="add" id="add">One more</button>
+          </div>` : ""}
+        <div class="stack">
+          <button class="go" id="next">${esc(game.nextLabel || "Next one")}</button>
+          <button class="ghost" id="again">Again</button>
+        </div>
+      </div>
+      ${footerControls()}`;
+
+    const advance = () => { deal = dealItem(game); turn++; count = 0; draw(); };
+    document.getElementById("next").onclick = advance;
+    document.getElementById("again").onclick = draw;
+    const add = document.getElementById("add");
+    if(add) add.onclick = () => { count++; draw(); };
+    wireStrip(game, () => { deal = dealItem(game); count = 0; draw(); });
+    wireFooter();
+  };
+  draw();
+}
+
+/* CARD + SECRET + SCOREKEEPER.
+
+   This used to be "closest wins": both guess once, reveal, nearest takes
+   the point. That is a coin flip — no information, no skill, no reason the
+   second guess is better than the first — and at the 1-to-100 tier an adult
+   beats a five-year-old essentially always, with the phone keeping a visible
+   tally of it. The one screen in the app that could show a child losing to
+   a parent at something the parent cannot lose.
+
+   Higher or lower fixes it. The guesser gets feedback and converges, so
+   skill exists and a child can genuinely win; and the keeper alternates,
+   so the parent is a player half the time instead of a permanent referee.
+
+   On the score: this is the phone REFEREEING a two-player game, which is
+   its stated job (dossier 4c). It is not a reward for using the app. It
+   lives in the session and dies with it — never saved, never a streak,
+   never carried to tomorrow. That line is what keeps it the right side of
+   dossier 3a (no points, no streaks, no leaderboards). */
+function playHigherLower(game){
+  let deal = dealItem(game), shown = false, guesses = 0, keeper = "adult", number = 0;
+
+  const rangeOf = d => Array.isArray(d.item) ? d.item[1] : d.item;
+  const pick = () => {
+    const m = String(rangeOf(deal)).match(/(\d+)\D+(\d+)/);
+    const lo = Number(m[1]), hi = Number(m[2]);
+    number = lo + Math.floor(Math.random() * (hi - lo + 1));
+  };
+  pick();
+
+  const draw = () => {
+    const keeperIsAdult = keeper === "adult";
+    app.innerHTML = `
+      <div class="grow">
+        ${eyebrow(game)}
+        ${roundStrip(game, "Round " + deal.round)}
+        <p class="turn">${keeperIsAdult
+            ? "You keep the number &mdash; they guess"
+            : "They keep the number &mdash; you guess"}</p>
+        <div class="card">
+          <p class="say-label">Somewhere between</p>
+          <p class="big">${esc(rangeOf(deal))}</p>
+        </div>
+        <button class="secret" id="reveal">
+          ${shown
+            ? `<span class="hint">Say higher or lower. Don't say the number.</span>
+               <span class="number">${number}</span>`
+            : `<span class="hint">${keeperIsAdult ? "Your eyes only" : "Hand the phone over"}</span>
+               <span class="value">Hold to see it</span>`}
+        </button>
+        <div class="tally">
+          <div class="count"><span class="n">${guesses}</span><span class="who">guesses</span></div>
+          <button class="add" id="add">Another guess</button>
+        </div>
+        <div class="score">
+          <button class="scorer" data-w="adult"><span class="who">Grown-up</span><span class="n">${state.score.adult}</span></button>
+          <button class="scorer" data-w="kid"><span class="who">Kid</span><span class="n">${state.score.kid}</span></button>
+        </div>
+        <div class="stack"><button class="go" id="next">They got it &mdash; swap over</button></div>
+      </div>
+      ${footerControls()}`;
+
+    holdToReveal("reveal", v => { shown = v; draw(); });
+    document.getElementById("add").onclick = () => { guesses++; draw(); };
+    app.querySelectorAll(".scorer").forEach(b => b.onclick = () => { state.score[b.dataset.w]++; draw(); });
+    document.getElementById("next").onclick = () => {
+      keeper = keeperIsAdult ? "kid" : "adult";
+      deal = dealItem(game); pick(); shown = false; guesses = 0; draw();
+    };
+    wireStrip(game, () => { deal = dealItem(game); pick(); shown = false; guesses = 0; draw(); });
+    wireFooter();
+  };
+  draw();
+}
+
+/* NOTEPAD then SECRET — you pick the thing, the phone holds you to it.
+   The phone is not choosing anything here. It is the honest witness:
+   it remembers what you picked so you can't quietly change your mind
+   when they get close. That is the whole point of the game. */
+function playHideIt(game){
+  // Kept in `state` so that leaving via "All games" and coming back does not
+  // throw away what you hid. The hider alternates: a five-year-old changes
+  // their I Spy answer far more often than an adult does, so the honest
+  // witness was pointed at the wrong player — and it is the only way the
+  // parent ever gets to be the one guessing.
+  const st = state.held[game.id] ||
+    (state.held[game.id] = { secret:null, found:0, hider:"adult" });
+  let shown = false, nudge = null;
+
+  const drawPick = () => {
+    const byAdult = st.hider === "adult";
+    app.innerHTML = `
+      <div class="grow">
+        ${eyebrow(game)}
+        ${roundStrip(game, st.found ? st.found + " found so far" : "&nbsp;")}
+        <div class="card">
+          <p class="say-label">${byAdult ? "Don't let them see" : "Their turn to hide"}</p>
+          <p class="say">${byAdult
+            ? "Look around and pick one thing. Type it in and the phone will hold it."
+            : "They pick something and whisper it to you. Type in what they said."}</p>
+        </div>
+        <input type="text" class="line" id="thing" placeholder="${byAdult ? "What did you pick?" : "What did they say?"}" autocomplete="off">
+        ${nudge ? `<div class="card" style="margin-top:12px">
+            <p class="say-label">Try finding</p><p class="big">${esc(nudge)}</p>
+          </div>` : ""}
+        <div class="stack" style="margin-top:9px">
+          <button class="go" id="hide">Hide it</button>
+          <button class="ghost" id="stuck">Can't think of one</button>
+        </div>
+      </div>
+      ${footerControls()}`;
+
+    const input = document.getElementById("thing");
+    const hide = () => {
+      const v = input.value.trim();
+      if(!v) return;
+      st.secret = v; shown = false; nudge = null;
+      drawHidden();
+    };
+    document.getElementById("hide").onclick = hide;
+    input.onkeydown = e => { if(e.key === "Enter") hide(); };
+    // A category to look for, never the answer. peekItem rather than dealItem:
+    // being stuck twice used to push the parent into harder nudges.
+    document.getElementById("stuck").onclick = () => { nudge = peekItem(game); drawPick(); };
+    wireStrip(game, drawPick);
+    wireFooter();
+    input.focus();
+  };
+
+  const drawHidden = () => {
+    const byAdult = st.hider === "adult";
+    app.innerHTML = `
+      <div class="grow">
+        ${eyebrow(game)}
+        <p class="turn">${byAdult ? "They guess" : "You guess"} &middot; hotter or colder only</p>
+        <button class="secret" id="reveal">
+          ${shown
+            ? `<span class="hint">${esc(game.secretHint)}</span><span class="value">${esc(st.secret)}</span>`
+            : `<span class="hint">Locked in. No changing your mind.</span><span class="value">Hold to check it</span>`}
+        </button>
+        <div class="stack"><button class="ghost" id="next">${esc(game.nextLabel)}</button></div>
+      </div>
+      ${footerControls()}`;
+    holdToReveal("reveal", v => { shown = v; drawHidden(); });
+    document.getElementById("next").onclick = () => {
+      st.found++;
+      st.secret = null;
+      st.hider = byAdult ? "kid" : "adult";
+      drawPick();
+    };
+    wireFooter();
+  };
+
+  st.secret ? drawHidden() : drawPick();
+}
+
+/* SECRET, to the child */
+function playSecretToChild(game){
+  let deal = dealItem(game), shown = false;
+  const draw = () => {
+    const [emoji, word] = deal.item;
+    app.innerHTML = `
+      <div class="grow">
+        ${eyebrow(game)}
+        ${roundStrip(game, "Round " + deal.round)}
+        <button class="secret" id="reveal">
+          ${shown
+            ? `<span class="emoji">${emoji}</span><span class="value">${esc(word)}</span><span class="hint">${esc(game.secretHint)}</span>`
+            : `<span class="hint">Hand the phone over</span><span class="value">Hold to see it</span>`}
+        </button>
+        <div class="stack"><button class="ghost" id="next">${esc(game.nextLabel)}</button></div>
+      </div>
+      ${footerControls()}`;
+    holdToReveal("reveal", v => { shown = v; draw(); });
+    document.getElementById("next").onclick = () => { deal = dealItem(game); shown = false; draw(); };
+    wireStrip(game, () => { deal = dealItem(game); shown = false; draw(); });
+    wireFooter();
+  };
+  draw();
+}
+
+/* NOTEPAD — a growing hidden list. Used by the story game and the shop game. */
+function playNotepad(game){
+  const cfg = game.notepad;
+  // In `state`, not a closure: "All games" is the leftmost, most reachable
+  // button on every play screen, and it used to silently delete the story.
+  const st = state.notes[game.id] ||
+    (state.notes[game.id] = { lines:[dealItem(game).item], turn:"kid" });
+  const lines = st.lines;
+
+  const drawTurn = () => {
+    app.innerHTML = `
+      <div class="grow">
+        ${eyebrow(game)}
+        <p class="turn">${lines.length} ${esc(cfg.counter)}</p>
+        <div class="card">
+          <p class="say-label">${st.turn === "kid" ? "Their turn" : "Your turn"}</p>
+          <p class="say">${esc(st.turn === "kid" ? cfg.kid : cfg.adult)}</p>
+        </div>
+        <input type="text" class="line" id="line" placeholder="Type it here&hellip;" autocomplete="off">
+        <div class="stack" style="margin-top:9px">
+          <button class="go" id="add">Add it</button>
+          <button class="ghost" id="read">${esc(cfg.read)}</button>
+        </div>
+      </div>
+      ${footerControls()}`;
+    const input = document.getElementById("line");
+    const add = () => {
+      const v = input.value.trim();
+      if(!v) return;
+      lines.push(v);
+      st.turn = st.turn === "kid" ? "grown-up" : "kid";
+      drawTurn();
+    };
+    document.getElementById("add").onclick = add;
+    input.onkeydown = e => { if(e.key === "Enter") add(); };
+    document.getElementById("read").onclick = drawAll;
+    wireFooter();
+  };
+
+  const drawAll = () => {
+    app.innerHTML = `
+      <div class="grow">
+        ${eyebrow(game)}
+        <p class="say-label">${esc(cfg.listLabel)}</p>
+        <div class="card story">${lines.map(s => `<p>${esc(s)}</p>`).join("")}</div>
+        <div class="stack"><button class="go" id="back">Keep going</button></div>
+      </div>
+      ${footerControls()}`;
+    document.getElementById("back").onclick = drawTurn;
+    wireFooter();
+  };
+
+  drawTurn();
+}
+
+/* SECRET then REFEREE */
+function playPattern(game){
+  let deal = dealItem(game), shown = false, leader = "grown-up";
+  const draw = () => {
+    app.innerHTML = `
+      <div class="grow">
+        ${eyebrow(game)}
+        ${roundStrip(game, "Round " + deal.round)}
+        <p class="turn">${leader === "grown-up" ? "Your turn to lead" : "Their turn to make one up &mdash; you copy it"}</p>
+        ${leader === "grown-up" ? `
+          <button class="secret" id="reveal">
+            ${shown
+              ? `<span class="hint">${esc(game.secretHint)}</span><span class="pattern">${deal.item}</span>`
+              : `<span class="hint">Your eyes only</span><span class="value">Hold to see the pattern</span>`}
+          </button>` : `
+          <div class="card"><p class="say">Let them make up a pattern. Clap it back.</p></div>`}
+        <div class="stack"><button class="ghost" id="next">${esc(game.nextLabel)}</button></div>
+      </div>
+      ${footerControls()}`;
+    if(leader === "grown-up") holdToReveal("reveal", v => { shown = v; draw(); });
+    document.getElementById("next").onclick = () => {
+      leader = leader === "grown-up" ? "kid" : "grown-up";
+      deal = dealItem(game); shown = false; draw();
+    };
+    wireStrip(game, () => { deal = dealItem(game); shown = false; draw(); });
+    wireFooter();
+  };
+  draw();
+}
+
+/* ============================================================
+   SCREEN 5 — the end. No streak, no badge, no come-back-tomorrow.
+   ============================================================ */
+
+/* Continuity you can see in the rear-view mirror is free. Continuity
+   promised up front is a debt, and the wait ends when it ends. So this
+   hands back what the two of you actually made and keeps nothing. */
+function screenDone(){
+  state.endsAt = null; tick();
+
+  const made = Object.keys(state.notes).map(id => {
+    const g = GAMES.find(x => x.id === id);
+    const lines = state.notes[id].lines;
+    if(!g || lines.length < 2) return "";
+    return `<p class="say-label" style="margin-top:14px">${esc(g.title)}</p>
+            <p>${lines.map(esc).join(" ")}</p>`;
+  }).join("");
+
+  app.innerHTML = `
+    <div class="grow">
+      <h1>That's it.</h1>
+      <p class="lede">The wait ended, so the game ended.</p>
+      ${made ? `<div class="card story">${made}</div>` : ""}
+      <div class="stack"><button class="go" id="again">Start again</button></div>
+    </div>`;
+
+  document.getElementById("again").onclick = () => {
+    // A fresh session used to begin on the hard tier, because none of this
+    // was ever cleared.
+    state.rounds = {}; state.used = {}; state.tier = {};
+    state.notes = {}; state.held = {}; state.opened = {};
+    state.score = { adult:0, kid:0 };
+    state.query = "";
+    screenHowLong();
+  };
+}
+
+screenHowLong();
+</script>
+</body>
+</html>

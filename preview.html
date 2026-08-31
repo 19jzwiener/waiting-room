@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Waiting Room — phone sizes</title>
+<style>
+  :root{
+    --bg:#2A2622; --panel:#37322D; --ink:#F4EFE8; --soft:#A69B8E;
+    --line:#4A433C; --accent:#4FBFAE;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg); color:var(--ink); min-height:100vh;
+    font:400 15px/1.5 -apple-system,"Segoe UI",Roboto,system-ui,sans-serif;
+  }
+
+  .bar{
+    position:sticky; top:0; z-index:10; background:var(--panel);
+    border-bottom:1px solid var(--line); padding:14px 20px;
+    display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+  }
+  .bar h1{font-size:17px; margin:0; font-weight:700; letter-spacing:-.01em}
+  .bar .note{color:var(--soft); font-size:13px}
+  .bar .spacer{flex:1}
+  .ctrl{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--soft)}
+  .ctrl button{
+    font:inherit; font-size:13px; font-weight:600; padding:7px 13px; border-radius:999px;
+    border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer;
+  }
+  .ctrl button.on{background:var(--accent); border-color:var(--accent); color:#10201D}
+
+  .rail{
+    display:flex; gap:34px; align-items:flex-start;
+    padding:34px 28px 60px; overflow-x:auto; -webkit-overflow-scrolling:touch;
+  }
+
+  .device{flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:12px}
+  .label{text-align:center; line-height:1.35}
+  .label .name{font-weight:700; font-size:14px}
+  .label .dims{color:var(--soft); font-size:12px; font-variant-numeric:tabular-nums}
+
+  /* the handset shell — a bezel, a notch and a home bar, so proportions read honestly */
+  .shell{
+    position:relative; background:#12100E; border-radius:44px; padding:12px;
+    box-shadow:0 22px 50px rgba(0,0,0,.45), 0 0 0 1px #000 inset;
+    transform-origin:top center;
+  }
+  .shell.android{border-radius:30px; padding:9px}
+  .screen{
+    position:relative; overflow:hidden; background:#FAF7F2;
+    border-radius:33px; display:block;
+  }
+  .shell.android .screen{border-radius:22px}
+  .screen iframe{display:block; border:0; width:100%; height:100%}
+
+  .notch{
+    position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    width:44%; height:26px; background:#12100E; border-radius:0 0 16px 16px; z-index:2;
+    pointer-events:none;
+  }
+  .shell.android .notch{
+    width:12px; height:12px; border-radius:50%; top:16px; left:50%;
+  }
+  .shell.flat .notch{display:none}
+  .homebar{
+    position:absolute; bottom:18px; left:50%; transform:translateX(-50%);
+    width:36%; height:5px; background:rgba(0,0,0,.28); border-radius:99px; z-index:2;
+    pointer-events:none;
+  }
+  .shell.flat .homebar{display:none}
+
+  .hint{color:var(--soft); font-size:13px; padding:0 28px 40px; max-width:760px}
+  .hint code{background:var(--panel); padding:2px 6px; border-radius:5px; font-size:12px}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <h1>The Waiting Room — phone sizes</h1>
+  <span class="note">Every frame is a live copy of <code>index.html</code>. Tap inside any one.</span>
+  <span class="spacer"></span>
+  <div class="ctrl">
+    <span>Scale</span>
+    <button data-s="0.5">50%</button>
+    <button data-s="0.7" class="on">70%</button>
+    <button data-s="0.85">85%</button>
+    <button data-s="1">100%</button>
+  </div>
+  <div class="ctrl"><button id="reload">Reload all</button></div>
+</div>
+
+<div class="rail" id="rail"></div>
+
+<p class="hint">
+  Widths are CSS pixels, which is what the layout actually sees — not the marketing resolution.
+  The narrowest frame here is the one that matters: if the library grid or a button label breaks anywhere, it breaks there first.
+</p>
+
+<script>
+/* Real CSS-pixel viewports. These are the sizes the layout has to survive. */
+const DEVICES = [
+  { name:"iPhone SE (1st gen)", note:"the floor", w:320, h:568, kind:"flat" },
+  { name:"iPhone SE (2nd/3rd)", note:"", w:375, h:667, kind:"flat" },
+  { name:"iPhone 13 mini",      note:"", w:375, h:812, kind:"ios" },
+  { name:"iPhone 15 / 14",      note:"most common", w:390, h:844, kind:"ios" },
+  { name:"iPhone 15 Pro Max",   note:"", w:430, h:932, kind:"ios" },
+  { name:"Galaxy S23",          note:"", w:360, h:780, kind:"android" },
+  { name:"Pixel 8",             note:"", w:412, h:915, kind:"android" },
+  { name:"iPad mini",           note:"portrait", w:744, h:1133, kind:"flat" }
+];
+
+const rail = document.getElementById("rail");
+
+rail.innerHTML = DEVICES.map((d, i) => `
+  <div class="device">
+    <div class="shell ${d.kind}" data-i="${i}">
+      <div class="notch"></div>
+      <div class="screen" style="width:${d.w}px; height:${d.h}px">
+        <iframe src="index.html" title="${d.name}" loading="eager"></iframe>
+      </div>
+      <div class="homebar"></div>
+    </div>
+    <div class="label">
+      <div class="name">${d.name}</div>
+      <div class="dims">${d.w} &times; ${d.h}${d.note ? " &middot; " + d.note : ""}</div>
+    </div>
+  </div>`).join("");
+
+/* Scaling: shrink the shell visually but keep the iframe's real pixel width,
+   so the page inside still believes it is on a 320px-wide phone. */
+function setScale(s){
+  document.querySelectorAll(".device").forEach((dev, i) => {
+    const shell = dev.querySelector(".shell");
+    const d = DEVICES[i];
+    shell.style.transform = `scale(${s})`;
+    // Reserve only the scaled footprint so the devices don't sit in a sea of gaps.
+    const pad = d.kind === "android" ? 18 : 24;
+    dev.style.width  = ((d.w + pad) * s) + "px";
+    dev.style.height = ((d.h + pad) * s + 52) + "px";
+  });
+}
+
+document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-s]").forEach(x => x.classList.remove("on"));
+  b.classList.add("on");
+  setScale(Number(b.dataset.s));
+});
+
+document.getElementById("reload").onclick = () => {
+  document.querySelectorAll("iframe").forEach(f => f.contentWindow.location.reload());
+};
+
+setScale(0.7);
+</script>
+</body>
+</html>
